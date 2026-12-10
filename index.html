@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo editar videos con Claude Code · Kevin Guevara</title>
+<meta name="claude:search" content="Presentación de un workshop sobre cómo editar videos con Claude Code, para editores. Slides oscuras con naranja, un personaje claqueta llamado Claude, gráficas animadas en loop y videos reales de proyectos. Se pasa con las flechas o con los botones, como un deck de diapositivas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,200;0,300;0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ===== animaciones en loop ===== */
+/* S06 ve fotos sueltas · 4 s */
+.fr30 { flex: 1; height: 120px; border-radius: 6px; background: #262626; animation: dim30 4s linear infinite; }
+.fr30.first { background: var(--o); animation: snap 4s linear infinite; }
+@keyframes snap { 0%,4% { box-shadow: 0 0 0 0 #fff; filter: brightness(2.2) } 8% { box-shadow: 0 0 0 6px #fff; filter: brightness(1) } 100% { box-shadow: 0 0 0 6px #fff } }
+@keyframes dim30 { 0% { opacity: 1 } 100% { opacity: 1 } }
+.ph06 { position: absolute; left: 0; top: 0; width: 1700px; height: 120px; pointer-events: none; }
+.ph06 .head { position: absolute; top: -14px; bottom: -14px; width: 4px; background: #fff; border-radius: 2px; animation: head06 4s linear infinite; }
+@keyframes head06 { 0% { left: 0 } 85% { left: 1696px } 100% { left: 1696px } }
+.ph06 .shade { position: absolute; top: 0; bottom: 0; left: 58px; background: #0d0d0dcc; animation: shade06 4s linear infinite; }
+@keyframes shade06 { 0% { width: 0 } 85% { width: 1642px } 100% { width: 1642px } }
+.photo06 { position: absolute; width: 120px; height: 90px; border-radius: 8px; background: linear-gradient(160deg,#ffb38a,#FF6A2B); box-shadow: 0 0 0 4px #fff; animation: fly06 4s ease-in-out infinite; }
+@keyframes fly06 { 0%,6% { transform: translate(0,0) scale(.5); opacity: 0 } 10% { opacity: 1 } 30%,100% { transform: translate(var(--tx),var(--ty)) scale(1); opacity: 1 } }
+.flash06 { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash06 4s linear infinite; border-radius: 6px; }
+@keyframes flash06 { 0% { opacity: .9 } 6% { opacity: 0 } 100% { opacity: 0 } }
+
+/* S07 qué fotogramas · 6 s */
+.f7 { flex: 1; height: 150px; border-radius: 10px; background: #222; position: relative; display: flex; align-items: flex-end; padding: 10px; font-size: 15px; color: #888; font-family: Menlo, monospace; }
+.f7.ev { background: linear-gradient(160deg,#3a2a20,#1a120c); }
+.pick7 { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--o); color: #fff; font: 700 14px Montserrat; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+@keyframes pick7 { 0% { opacity: 0 } 100% { opacity: 1 } }
+.scan7 { position: absolute; top: -8px; bottom: -8px; width: 3px; background: #fff; animation: scan7 6s linear infinite; z-index: 3; }
+@keyframes scan7 { 0% { left: 0 } 90%,100% { left: 100% } }
+
+/* S08 pelota · 4 s */
+.ball8 { position: absolute; left: 50%; width: 70px; height: 70px; margin-left: -35px; border-radius: 50%; background: var(--o); animation: ball8 4s infinite; }
+@keyframes ball8 { 0% { top: 30px; transform: scale(1,1); animation-timing-function: ease-in } 40% { top: 290px; transform: scale(1,1) } 46% { top: 305px; transform: scale(1.35,.65) } 52% { top: 290px; transform: scale(1,1); animation-timing-function: ease-out } 80% { top: 130px } 100% { top: 30px } }
+.cut8 { position: absolute; inset: 0; border: 6px solid var(--o); border-radius: 12px; opacity: 0; animation: cut8 4s infinite; }
+@keyframes cut8 { 0%,42% { opacity: 0 } 46% { opacity: 1 } 60% { opacity: 1 } 70%,100% { opacity: 0 } }
+.lab8 { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-weight: 800; font-size: 28px; color: #fff; opacity: 0; animation: cut8 4s infinite; }
+
+/* S09 recaps · 6 s */
+.t9 { height: 26px; border-radius: 3px; background: #262626; }
+.t9.open { animation: open9 6s steps(1) infinite; }
+.cur9 { position: absolute; font-size: 34px; animation: cur9 6s linear infinite; }
+@keyframes cur9 { 0% { left: 10px; top: 10px } 30% { left: 60px; top: 10px } 60% { left: 110px; top: 10px } 100% { left: 160px; top: 10px } }
+.cnt9:after { content: "Clip 1 de 600"; animation: cnt9 6s steps(1) infinite; }
+@keyframes cnt9 { 0% { content: "Clip 1 de 600" } 30% { content: "Clip 2 de 600" } 60% { content: "Clip 3 de 600" } 90% { content: "Clip 4 de 600" } }
+.s9 { height: 46px; border-radius: 5px; opacity: 0; animation: in9 6s infinite; }
+@keyframes in9 { 0%,4% { opacity: 0; transform: scale(.8) } 14%,100% { opacity: 1; transform: scale(1) } }
+.star9 { box-shadow: 0 0 0 4px var(--o); animation: star9 6s infinite; position: relative; }
+.star9:after { content: "★"; position: absolute; right: 4px; bottom: 0; color: #ffd24a; font-size: 20px; opacity: 0; animation: starA 6s infinite; }
+@keyframes star9 { 0%,40% { box-shadow: 0 0 0 0 var(--o); opacity: 0 } 14% { opacity: 1 } 48%,100% { box-shadow: 0 0 0 4px var(--o); opacity: 1 } }
+@keyframes starA { 0%,46% { opacity: 0 } 52%,100% { opacity: 1 } }
+.scan9 { position: absolute; left: 18px; right: 18px; height: 3px; background: #fff; box-shadow: 0 0 20px #fff; animation: scan9 6s linear infinite; opacity: 0; }
+@keyframes scan9 { 0%,16% { top: 18px; opacity: 0 } 18% { opacity: 1 } 44% { top: 520px; opacity: 1 } 46%,100% { opacity: 0; top: 520px } }
+
+/* S11 sonido línea de tiempo · 8 s */
+.ph11 { position: absolute; top: -10px; bottom: -10px; width: 3px; background: #fff; box-shadow: 0 0 14px #fff; animation: ph11 8s linear infinite; z-index: 4; }
+@keyframes ph11 { 0% { left: 0 } 100% { left: 100% } }
+.ev11 { position: absolute; opacity: .35; animation-duration: 8s; animation-iteration-count: infinite; animation-timing-function: steps(1); }
+@keyframes e1 { 0% { opacity: .35 } 28% { opacity: 1 } }
+@keyframes e2 { 0% { opacity: .35 } 37% { opacity: 1 } }
+@keyframes e3 { 0% { opacity: .35 } 75% { opacity: 1 } }
+
+/* S13 error de pantalla · 8 s */
+.cur13 { position: absolute; z-index: 5; width: 34px; animation: cur13 8s ease-in-out infinite; }
+@keyframes cur13 { 0% { left: 980px; top: 120px } 15% { left: 300px; top: 170px } 22% { left: 300px; top: 170px } 40% { left: 560px; top: 470px } 46% { left: 560px; top: 470px } 60% { left: 900px; top: 60px } 68% { left: 900px; top: 60px } 85% { left: 600px; top: 300px } 100% { left: 980px; top: 120px } }
+.drag13 { position: absolute; width: 140px; height: 44px; border-radius: 6px; background: #3a5a7a; z-index: 4; animation: drag13 8s ease-in-out infinite; opacity: 0; }
+@keyframes drag13 { 0%,20% { opacity: 0; left: 290px; top: 165px } 22% { opacity: .9; left: 290px; top: 165px } 40% { left: 550px; top: 465px; opacity: .9 } 46% { left: 550px; top: 465px; opacity: .9 } 50%,100% { opacity: 0; left: 550px; top: 465px } }
+.x13 { position: absolute; z-index: 6; background: var(--bad); color: #fff; font: 700 17px Montserrat; padding: 8px 14px; border-radius: 10px; opacity: 0; animation-duration: 8s; animation-iteration-count: infinite; }
+@keyframes xa { 0%,44% { opacity: 0 } 47%,58% { opacity: 1 } 60%,100% { opacity: 0 } }
+@keyframes xb { 0%,66% { opacity: 0 } 69%,82% { opacity: 1 } 84%,100% { opacity: 0 } }
+.think13 { position: absolute; z-index: 6; background: #111; color: #ddd; font: 600 16px Montserrat; padding: 8px 14px; border-radius: 10px; border: 1px solid #333; animation: th13 8s infinite; }
+@keyframes th13 { 0%,12% { opacity: 1 } 14%,100% { opacity: 0 } }
+.menu13 { position: absolute; left: 900px; top: 80px; width: 200px; background: #222; border-radius: 8px; padding: 10px; z-index: 5; opacity: 0; animation: menu13 8s infinite; font-size: 15px; color: #aaa; line-height: 2; }
+@keyframes menu13 { 0%,62% { opacity: 0 } 64%,84% { opacity: 1 } 86%,100% { opacity: 0 } }
+
+/* S14 MCP · 6 s */
+.msg14 { position: absolute; top: 150px; background: var(--c); color: #111; font: 600 18px Montserrat; padding: 12px 16px; border-radius: 12px; white-space: nowrap; animation: msg14 6s ease-in-out infinite; }
+@keyframes msg14 { 0% { left: 260px; opacity: 0 } 6% { opacity: 1 } 40% { left: 640px; opacity: 1 } 46%,100% { left: 640px; opacity: 0 } }
+.cmd14 { position: absolute; top: 150px; left: 760px; background: #2a1a12; border: 2px solid var(--o); color: #fff; font: 600 17px Menlo, monospace; padding: 12px 16px; border-radius: 12px; white-space: nowrap; opacity: 0; animation: cmd14 6s ease-in-out infinite; }
+@keyframes cmd14 { 0%,40% { opacity: 0; left: 700px } 46% { opacity: 1; left: 720px } 66% { opacity: 1; left: 1010px } 70%,100% { opacity: 0; left: 1010px } }
+.res14 { position: absolute; top: 300px; width: 150px; height: 100px; border-radius: 10px; background-size: cover; background-position: center; opacity: 0; animation: res14 6s ease-in-out infinite; box-shadow: 0 0 0 4px #fff; }
+@keyframes res14 { 0%,68% { opacity: 0; left: 1320px } 72% { opacity: 1; left: 1320px } 96% { opacity: 1; left: 300px } 100% { opacity: 0; left: 300px } }
+.glow14 { animation: glow14 6s infinite; }
+@keyframes glow14 { 0%,60% { box-shadow: 0 0 0 0 #FF6A2B00 } 66% { box-shadow: 0 0 0 10px #FF6A2B88 } 72%,100% { box-shadow: 0 0 0 0 #FF6A2B00 } }
+
+/* S16 sonidos · 6 s */
+.ph16 { position: absolute; top: -10px; bottom: -10px; width: 3px; background: #fff; box-shadow: 0 0 14px #fff; animation: ph11 6s linear infinite; z-index: 4; }
+.sfx16 { position: absolute; top: 0; height: 40px; border-radius: 8px; color: #fff; font-size: 15px; padding: 9px 12px; opacity: 0; animation-duration: 6s; animation-iteration-count: infinite; animation-timing-function: steps(1); white-space: nowrap; }
+@keyframes s1 { 0% { opacity: 0 } 10% { opacity: 1 } }
+@keyframes s2 { 0% { opacity: 0 } 42% { opacity: 1 } }
+@keyframes s3 { 0% { opacity: 0 } 80% { opacity: 1 } }
+.cd16 { animation-duration: 6s; animation-iteration-count: infinite; }
+@keyframes c1 { 0%,9% { box-shadow: none } 10%,24% { box-shadow: 0 0 0 4px #FF6A2B, 0 0 40px #FF6A2B88 } 26%,100% { box-shadow: none } }
+@keyframes c2 { 0%,41% { box-shadow: none } 42%,56% { box-shadow: 0 0 0 4px #2fbf71, 0 0 40px #2fbf7188 } 58%,100% { box-shadow: none } }
+@keyframes c3 { 0%,79% { box-shadow: none } 80%,94% { box-shadow: 0 0 0 4px #8a6ad0, 0 0 40px #8a6ad088 } 96%,100% { box-shadow: none } }
+.prev16 { animation: prev16 6s steps(1) infinite; }
+@keyframes prev16 { 0% { background: linear-gradient(180deg,#5d7d95,#2a3a2a) } 42% { background: linear-gradient(180deg,#d7a47a,#5a3a20) } 80% { background: linear-gradient(180deg,#2c2440,#141020) } }
+.txt16 { opacity: 0; animation: s1 6s steps(1) infinite; }
+
+/* S26 Magnific · 8 s */
+.wipe26 { position: absolute; inset: 0; background-size: cover; background-position: center; animation: wipe26 8s ease-in-out infinite; }
+@keyframes wipe26 { 0%,10% { clip-path: inset(0 100% 0 0) } 35%,85% { clip-path: inset(0 0 0 0) } 95%,100% { clip-path: inset(0 100% 0 0) } }
+.line26 { position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; box-shadow: 0 0 20px #fff; animation: line26 8s ease-in-out infinite; }
+@keyframes line26 { 0%,10% { left: 0 } 35%,85% { left: 100% } 95%,100% { left: 0 } }
+.st26 { animation-duration: 8s; animation-iteration-count: infinite; }
+@keyframes g1 { 0%,35% { box-shadow: 0 0 0 4px #FF6A2B } 38%,100% { box-shadow: 0 0 0 0 transparent } }
+@keyframes g2 { 0%,36% { box-shadow: 0 0 0 0 transparent; opacity: .35 } 40%,55% { box-shadow: 0 0 0 4px #FF6A2B; opacity: 1 } 58%,100% { box-shadow: 0 0 0 0 transparent; opacity: 1 } }
+@keyframes g3 { 0%,55% { opacity: .35 } 58%,72% { opacity: 1; box-shadow: 0 0 0 4px #FF6A2B } 75%,100% { opacity: 1 } }
+@keyframes g4 { 0%,72% { opacity: .35 } 75%,95% { opacity: 1; box-shadow: 0 0 0 4px #FF6A2B } 98%,100% { opacity: .35 } }
+.tag26:after { content: "RENDER ORIGINAL"; animation: tag26 8s steps(1) infinite; }
+@keyframes tag26 { 0% { content: "RENDER ORIGINAL" } 22% { content: "MAGNIFIC · FOTO REAL" } 95% { content: "RENDER ORIGINAL" } }
+
+/* modo presentación */
+body.one .s { display: none; margin: 0; }
+body.one .s.on { display: block; position: absolute; left: 50%; top: 50%; transform-origin: center; }
+</style>
+</head>
+<body>
+
+<!-- 01 PORTADA -->
+<div class="s" style="background: radial-gradient(1200px 800px at 78% 60%, #2a140b 0%, #0d0d0d 60%);">
+  <div class="k">Workshop · Viernes 11 de diciembre de 2026</div>
+  <h1 style="margin-top:210px">Cómo editar videos<br><b>con Claude Code</b></h1>
+  <p class="sub" style="font-size:30px">Y cómo termino cada pieza a mano para que quede como yo la quiero.</p>
+  <div style="margin-top:110px;font-size:26px;font-weight:700">Kevin Guevara</div>
+  <div style="font-size:20px;color:#8f8b85;margin-top:6px">Filmmaker</div>
+  <div class="abs" data-c='{"arm":"wave","mood":"happy","look":-1}' style="width:520px;right:170px;top:250px"></div>
+  <div class="bub bl" style="right:520px;top:170px">¡Hola! Soy <span style="color:#FF6A2B">Claude</span>. Hoy aprendo a editar con ustedes.</div>
+</div>
+
+<!-- 02 QUIÉN SOY -->
+<div class="s l" style="padding-top:0">
+  <div class="abs" style="left:110px;top:80px" ><div class="k">Quién soy</div></div>
+  <div class="abs" style="right:-120px;top:-160px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FF6A2B,#ff9a6e 45%,#f2f0ec00 70%);opacity:.35"></div>
+  <div class="abs" style="left:110px;top:250px">
+    <div style="font-size:34px;font-weight:300;color:#555">Soy</div>
+    <div style="font-size:190px;font-weight:800;letter-spacing:-.055em;line-height:.88;margin-top:10px">Kevin<br>Guevara</div>
+    <div style="display:flex;align-items:center;gap:26px;margin-top:50px">
+      <div style="height:3px;width:90px;background:#FF6A2B"></div>
+      <div style="font-size:38px;font-weight:300">Filmmaker con <b style="font-weight:700">más de 1 año y medio</b> de experiencia.</div>
+    </div>
+  </div>
+  <div class="abs" style="right:110px;bottom:110px;text-align:right;font-size:22px;line-height:2;color:#777;letter-spacing:.14em;text-transform:uppercase">Inmobiliario<br>Marcas<br>Eventos</div>
+  <div class="foot"><span>Kevin Guevara</span><span>02</span></div>
+</div>
+
+<!-- 03 RECORRIDO -->
+<div class="s">
+  <div class="k">El recorrido de hoy</div>
+  <h2>Cinco paradas, de lo que hace Claude <b>a mi método.</b></h2>
+  <svg class="abs" style="left:110px;top:380px" width="1700" height="420" viewBox="0 0 1700 420"><path d="M100 300 C 300 300, 330 120, 500 120 S 700 300, 860 300 S 1060 120, 1220 120 S 1420 300, 1600 300" stroke="#333" stroke-width="6" fill="none" stroke-dasharray="2 16" stroke-linecap="round"/></svg>
+  <div class="abs" style="left:110px;top:380px;width:1700px;height:420px">
+    <div class="abs" style="left:0;top:260px;text-align:center;width:200px"><div style="width:80px;height:80px;border-radius:50%;background:#FF6A2B;margin:0 auto;display:grid;place-items:center;font-size:30px;font-weight:700">1</div><div class="ct" style="font-size:24px">Mi evolución</div></div>
+    <div class="abs" style="left:390px;top:80px;text-align:center;width:220px"><div style="width:80px;height:80px;border-radius:50%;background:#2b2b2b;margin:0 auto;display:grid;place-items:center;font-size:30px;font-weight:700">2</div><div class="ct" style="font-size:24px">Cómo edita Claude</div></div>
+    <div class="abs" style="left:740px;top:260px;text-align:center;width:240px"><div style="width:80px;height:80px;border-radius:50%;background:#2b2b2b;margin:0 auto;display:grid;place-items:center;font-size:30px;font-weight:700">3</div><div class="ct" style="font-size:24px">Resultados reales y cómo hacerlo</div></div>
+    <div class="abs" style="left:1100px;top:80px;text-align:center;width:240px"><div style="width:80px;height:80px;border-radius:50%;background:#2b2b2b;margin:0 auto;display:grid;place-items:center;font-size:30px;font-weight:700">4</div><div class="ct" style="font-size:24px">Claude Design y automatizaciones</div></div>
+    <div class="abs" style="left:1470px;top:260px;text-align:center;width:240px"><div style="width:80px;height:80px;border-radius:50%;background:#2b2b2b;margin:0 auto;display:grid;place-items:center;font-size:30px;font-weight:700">5</div><div class="ct" style="font-size:24px">Mi método para editar videos con IA</div></div>
+  </div>
+  <div class="abs" data-c='{"look":1}' style="width:150px;left:135px;top:440px"></div>
+  <div class="foot"><span>Kevin Guevara</span><span>03</span></div>
+</div>
+
+<!-- 04 JEFE -->
+<div class="s l">
+  <div class="k">02 · Cómo edita Claude</div>
+  <h2>Claude es inteligente, pero <b>vos sos el jefe.</b></h2>
+  <p class="sub">Solo usa las herramientas que le conectás, y trabaja tan bien como el contexto que le das.</p>
+  <div class="abs" style="left:110px;right:110px;top:420px;height:560px">
+    <svg class="abs" style="left:0;top:0" width="1700" height="560"><g stroke="#cfc9c0" stroke-width="3" stroke-dasharray="8 8" fill="none"><path d="M850 300 L 340 110"/><path d="M850 300 L 340 300"/><path d="M850 300 L 340 490"/><path d="M850 300 L 1360 110"/><path d="M850 300 L 1360 300"/><path d="M850 300 L 1360 490"/></g></svg>
+    <div class="abs" data-c='{"arm":"wave"}' style="width:250px;left:725px;top:120px"></div>
+    <div class="abs" style="left:0;top:20px;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:#FF6A2B;font-weight:700">Herramientas</div>
+    <div class="abs card" style="left:0;top:70px;width:340px;padding:20px 24px"><b style="font-size:24px">Magnific · Higgsfield</b><div class="cp" style="font-size:17px">imágenes, video y voz con IA</div></div>
+    <div class="abs card" style="left:0;top:260px;width:340px;padding:20px 24px"><b style="font-size:24px">CapCut · Premiere · Photoshop</b><div class="cp" style="font-size:17px">donde queda el editable</div></div>
+    <div class="abs card" style="left:0;top:450px;width:340px;padding:20px 24px"><b style="font-size:24px">Whisper · Gemini · HyperFrames</b><div class="cp" style="font-size:17px">oír, entender y armar el video</div></div>
+    <div class="abs" style="right:0;top:20px;width:300px;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:#FF6A2B;font-weight:700">Contexto</div>
+    <div class="abs card" style="right:0;top:70px;width:300px;padding:20px 24px"><b style="font-size:24px">El cliente</b><div class="cp" style="font-size:17px">quién es y qué vende</div></div>
+    <div class="abs card" style="right:0;top:260px;width:300px;padding:20px 24px"><b style="font-size:24px">La referencia</b><div class="cp" style="font-size:17px">qué queremos lograr</div></div>
+    <div class="abs card" style="right:0;top:450px;width:300px;padding:20px 24px"><b style="font-size:24px">Tus reglas</b><div class="cp" style="font-size:17px">lo que nunca se hace</div></div>
+    <div class="abs" style="left:700px;top:470px;width:300px;text-align:center;font-size:20px;color:#666">sin esto, Claude adivina</div>
+  </div>
+  <div class="foot"><span>Kevin Guevara</span><span>04</span></div>
+</div>
+
+<!-- 05 CUATRO PROBLEMAS -->
+<div class="s">
+  <div class="k">02 · El problema</div>
+  <h2>Para editar un video, Claude tiene <b>cuatro problemas.</b></h2>
+  <p class="sub">Los vamos a resolver uno por uno. Abajo vamos marcando cuál ya quedó.</p>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:60px">
+    <div class="card" style="text-align:center;padding-top:20px"><div data-c='{"blind":true,"mood":"sad"}' style="width:200px;margin:0 auto"></div><div class="tag">01 · Video</div><div class="ct">No ve el movimiento</div><div class="cp">Ve fotos sueltas, no lo que pasa entre ellas.</div></div>
+    <div class="card" style="text-align:center;padding-top:20px"><div data-c='{"plugs":true,"mood":"flat","item":"question"}' style="width:200px;margin:0 auto"></div><div class="tag">02 · Audio</div><div class="ct">No escucha</div><div class="cp">El sonido le llega, como mucho, escrito.</div></div>
+    <div class="card" style="text-align:center;padding-top:20px"><div data-c='{"mood":"wow","look":1}' style="width:200px;margin:0 auto"></div><div class="tag">03 · Programa</div><div class="ct">No tiene dónde editar</div><div class="cp">Los programas están hechos para manos humanas.</div></div>
+    <div class="card" style="text-align:center;padding-top:20px"><div data-c='{"mood":"flat","item":"question","look":-1}' style="width:200px;margin:0 auto"></div><div class="tag">04 · Contexto</div><div class="ct">No sabe qué te importa</div><div class="cp">Tu marca y tus reglas no caben en un mensaje.</div></div>
+  </div>
+  <div class="trk" data-track="0"></div>
+</div>
+
+<!-- 06 FOTOS SUELTAS (loop) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">02 · Problema 1 · Ver</div>
+  <h2>Claude no ve un video. <b>Ve fotos sueltas.</b></h2>
+  <p class="sub">Así funciona: el video se parte en cuadros y Claude solo recibe los que le mandamos.</p>
+  <div style="margin-top:56px;font-size:16px;color:#888;letter-spacing:.14em;text-transform:uppercase">Un segundo de video = 30 cuadros</div>
+  <div style="position:relative;margin-top:16px">
+    <div style="display:flex;gap:6px" id="strip6"></div>
+    <div class="ph06"><div class="shade"></div><div class="head"></div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:20px"><span style="color:#FF6A2B;font-weight:700">↑ lo que mira Claude: 1</span><span style="color:#777">lo que se salta: 29 →</span></div>
+  <div style="display:grid;grid-template-columns:330px 1fr;gap:40px;margin-top:40px;align-items:start">
+    <div class="card" style="position:relative;height:300px">
+      <div class="tag">Lo que recibe Claude</div>
+      <div class="cp" style="font-size:16px;margin-top:6px">fotos, no video</div>
+      <div class="photo06" style="left:30px;top:110px;--tx:0px;--ty:0px"></div>
+      <div class="abs" data-c='{"blind":true,"mood":"flat"}' style="width:110px;right:22px;bottom:20px"></div>
+    </div>
+    <div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px">
+        <div class="card" style="padding:22px"><div style="font-size:54px;font-weight:700;letter-spacing:-.03em">1,800</div><div class="cp" style="font-size:17px">cuadros tiene 1 minuto a 30 cuadros por segundo</div></div>
+        <div class="card" style="padding:22px"><div style="font-size:54px;font-weight:700;letter-spacing:-.03em;color:#FF6A2B">≈1,196</div><div class="cp" style="font-size:17px">tokens por cuadro en 720p, en Claude</div></div>
+        <div class="card" style="padding:22px"><div style="font-size:54px;font-weight:700;letter-spacing:-.03em">≈2.1 M</div><div class="cp" style="font-size:17px">tokens por minuto si mandamos los 30 (≈72 mil a 1 por segundo)</div></div>
+        <div class="card" style="padding:22px;background:#2a1414"><div style="font-size:54px;font-weight:700;letter-spacing:-.03em;color:#ff6b6b">600</div><div class="cp" style="font-size:17px">imágenes máximo por petición: un minuto completo no entra</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;gap:30px">
+        <div class="sol" style="max-width:760px"><b>Solución</b>Mandarle pocos cuadros bien elegidos y hojas de contacto, no el video entero.</div>
+        <div class="note" style="text-align:right">Cálculo con la fórmula oficial de Claude: parches de 28 × 28 px.<br>1280 × 720 → 46 × 26 = 1,196 tokens · 1,800 cuadros ≈ 2.15 M</div>
+      </div>
+    </div>
+  </div>
+  <div class="trk" data-track="0"></div>
+</div>
+
+<!-- 07 QUÉ FOTOGRAMAS MIRAR (loop) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">02 · Problema 1 · Ver</div>
+  <h2>¿Qué cuadros <b>vale la pena mirar?</b></h2>
+  <p class="sub">Un recorrido de 8 segundos. En el segundo 3, la presentadora señala la piscina.</p>
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:30px;margin-top:60px;align-items:center">
+    <div><div class="tag" style="color:#ff6b6b">Opción A</div><div class="ct" style="font-size:28px">Cada 2 segundos</div><div class="cp" style="font-size:18px">Simple, pero ciega.</div></div>
+    <div style="position:relative;display:flex;gap:10px">
+      <div class="f7">00<span class="pick7" style="animation-delay:-5.4s">↑ mira</span></div><div class="f7">01</div><div class="f7">02<span class="pick7" style="animation-delay:-3.9s">↑ mira</span></div>
+      <div class="f7 ev" style="box-shadow:inset 0 0 0 3px #ff4d4d">03 <span style="position:absolute;top:44px;left:0;right:0;text-align:center;font-size:40px">👉</span><span class="abs" style="left:0;right:0;bottom:-34px;text-align:center;color:#ff6b6b;font:700 15px Montserrat">✕ evento perdido</span></div>
+      <div class="f7">04<span class="pick7" style="animation-delay:-2.5s">↑ mira</span></div><div class="f7">05</div><div class="f7">06<span class="pick7" style="animation-delay:-1.1s">↑ mira</span></div><div class="f7">07</div>
+      <div class="scan7"></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:30px;margin-top:70px;align-items:center">
+    <div><div class="tag" style="color:#2fbf71">Opción B</div><div class="ct" style="font-size:28px">Cuando cambia algo</div><div class="cp" style="font-size:18px">Mira solo donde la imagen cambia.</div></div>
+    <div style="position:relative">
+      <div style="position:relative;display:flex;gap:10px">
+        <div class="f7">00<span class="pick7" style="animation-delay:-5.4s">↑ mira</span></div><div class="f7">01</div><div class="f7">02</div>
+        <div class="f7 ev" style="box-shadow:inset 0 0 0 3px #2fbf71">03 <span style="position:absolute;top:44px;left:0;right:0;text-align:center;font-size:40px">👉</span><span class="pick7" style="animation-delay:-3.2s;background:#2fbf71">✓ evento</span></div>
+        <div class="f7">04</div><div class="f7">05<span class="pick7" style="animation-delay:-1.8s">↑ corte</span></div><div class="f7">06</div><div class="f7">07</div>
+        <div class="scan7"></div>
+      </div>
+      <svg width="100%" height="90" viewBox="0 0 800 90" preserveAspectRatio="none" style="margin-top:10px"><line x1="0" y1="34" x2="800" y2="34" stroke="#FF6A2B" stroke-dasharray="6 6" stroke-width="2"/><polyline fill="none" stroke="#bbb" stroke-width="3" points="0,80 100,78 200,76 300,72 350,12 400,70 480,74 550,20 620,72 700,78 800,80"/></svg>
+      <div class="note">diferencia con el cuadro anterior · si pasa la línea naranja, Claude lo mira</div>
+    </div>
+  </div>
+  <div class="sol abs" style="left:110px;bottom:90px;max-width:900px"><b>Solución</b>No muestrear a ciegas: detectar dónde cambia la imagen y mirar ahí. Lo crítico, lo reviso yo.</div>
+  <div class="trk" data-track="0"></div>
+</div>
+
+<!-- 08 SECUENCIA (loop) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">02 · Problema 1 · Ver</div>
+  <h2>Una foto describe. <b>Una secuencia cuenta.</b></h2>
+  <p class="sub">Para decidir dónde cortar, Claude necesita saber qué cambió y en qué orden.</p>
+  <div style="display:grid;grid-template-columns:520px 1fr;gap:50px;margin-top:50px">
+    <div class="frame" style="height:420px;background:#1c1c1c">
+      <div class="ball8"></div>
+      <div class="abs" style="left:0;right:0;top:375px;height:4px;background:#555"></div>
+      <div class="cut8"></div><div class="lab8">✂ Cortá aquí</div>
+      <div class="abs" style="left:18px;top:14px;font-size:15px;color:#777">el video real</div>
+    </div>
+    <div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <div class="frame" style="height:150px;background:#1c1c1c"><div class="abs" style="left:44%;top:14px;width:34px;height:34px;border-radius:50%;background:#FF6A2B"></div><div class="abs" style="left:0;right:0;bottom:24px;height:3px;background:#444"></div><div class="abs" style="left:10px;bottom:2px;font-size:13px;color:#777">foto 1</div></div>
+        <div class="frame" style="height:150px;background:#1c1c1c"><div class="abs" style="left:44%;top:60px;width:34px;height:34px;border-radius:50%;background:#FF6A2B"></div><div class="abs" style="left:0;right:0;bottom:24px;height:3px;background:#444"></div><div class="abs" style="left:10px;bottom:2px;font-size:13px;color:#777">foto 2</div></div>
+        <div class="frame" style="height:150px;background:#1c1c1c;box-shadow:inset 0 0 0 3px #FF6A2B"><div class="abs" style="left:40%;top:100px;width:46px;height:24px;border-radius:50%;background:#FF6A2B"></div><div class="abs" style="left:0;right:0;bottom:24px;height:3px;background:#444"></div><div class="abs" style="left:10px;bottom:2px;font-size:13px;color:#FF6A2B;font-weight:700">foto 3</div></div>
+        <div class="frame" style="height:150px;background:#1c1c1c"><div class="abs" style="left:55%;top:44px;width:34px;height:34px;border-radius:50%;background:#FF6A2B"></div><div class="abs" style="left:0;right:0;bottom:24px;height:3px;background:#444"></div><div class="abs" style="left:10px;bottom:2px;font-size:13px;color:#777">foto 4</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px">
+        <div class="card" style="padding:22px"><div class="tag">1 · Con una foto</div><div class="ct" style="font-size:24px">«Hay una pelota.»</div><div class="cp" style="font-size:16px">Describe. No sabe qué pasa.</div></div>
+        <div class="card" style="padding:22px"><div class="tag">2 · Con las 4 en orden</div><div class="ct" style="font-size:24px">«Cayó, golpeó, rebotó.»</div><div class="cp" style="font-size:16px">Entiende la historia.</div></div>
+        <div class="card" style="padding:22px;background:#2a1a12;box-shadow:inset 0 0 0 2px #FF6A2B"><div class="tag">3 · Decide</div><div class="ct" style="font-size:24px">«Cortá en el golpe.»</div><div class="cp" style="font-size:16px">Ahora sí puede editar.</div></div>
+      </div>
+      <div class="sol" style="margin-top:24px"><b>Solución</b>Mandarle los cuadros en orden y con su tiempo, para que entienda qué pasó antes y después.</div>
+    </div>
+  </div>
+  <div class="trk" data-track="0"></div>
+</div>
+
+<!-- 09 RECAPS 600 CLIPS (loop) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">02 · Problema 1 · Ver · Recaps</div>
+  <h2>600 clips de un evento: <b>¿cómo los revisa Claude?</b></h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:44px">
+    <div class="card" style="position:relative;height:640px;padding:30px">
+      <div class="tag" style="color:#ff6b6b">✕ El problema</div><div class="ct">Abre clip por clip</div>
+      <div class="cp" style="font-size:18px">Cada clip son cientos de cuadros. A ese ritmo, horas.</div>
+      <div style="position:relative;margin-top:26px">
+        <div style="display:grid;grid-template-columns:repeat(16,1fr);gap:4px" id="grid9a"></div>
+        <div class="cur9">🔍</div>
+      </div>
+      <div class="abs" style="left:30px;right:30px;bottom:26px;display:flex;justify-content:space-between;align-items:center">
+        <span class="cnt9" style="font-size:22px;font-weight:700"></span><span style="font-size:22px;color:#ff6b6b;font-weight:700">≈ 3 horas</span>
+      </div>
+    </div>
+    <div class="card" style="position:relative;height:640px;padding:30px;box-shadow:inset 0 0 0 2px #2fbf71">
+      <div class="tag" style="color:#2fbf71">✓ La solución</div><div class="ct">Una hoja de contacto</div>
+      <div class="cp" style="font-size:18px">Un cuadro por clip, todos en una hoja. Elige y solo de esos saca más.</div>
+      <div style="position:relative;margin-top:26px">
+        <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px" id="grid9b"></div>
+        <div class="scan9"></div>
+      </div>
+      <div class="abs" style="left:30px;right:30px;bottom:26px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:22px;font-weight:700">600 clips de un vistazo</span><span style="font-size:22px;color:#2fbf71;font-weight:700">≈ 3 minutos</span>
+      </div>
+    </div>
+  </div>
+  <div class="trk" data-track="0"></div>
+</div>
+
+<!-- 10 ESCUCHAR -->
+<div class="s">
+  <div class="k">02 · Problema 2 · Escuchar</div>
+  <h2>Transcribir no es escuchar. <b>También hay que medir.</b></h2>
+  <div class="card" style="margin-top:50px;padding:30px 36px">
+    <div style="display:grid;grid-template-columns:170px 1fr;row-gap:16px;align-items:center;font-size:17px;color:#8f8b85">
+      <div>VOZ<br><span style="font-size:14px">qué se dijo</span></div>
+      <div style="position:relative;height:56px">
+        <div class="abs" style="left:0;width:20%;height:52px;border-radius:10px;background:#3a2015;color:#fff;font-size:20px;display:flex;align-items:center;padding-left:14px">Tu casa nueva</div>
+        <div class="abs" style="left:30%;width:24%;height:52px;border-radius:10px;background:#3a2015;color:#fff;font-size:20px;display:flex;align-items:center;padding-left:14px">a 15 minutos</div>
+        <div class="abs" style="left:66%;width:22%;height:52px;border-radius:10px;background:#3a2015;color:#fff;font-size:20px;display:flex;align-items:center;padding-left:14px">del centro.</div>
+      </div>
+      <div>ONDA<br><span style="font-size:14px">cuándo y cuánto</span></div>
+      <div style="height:90px"><div data-wave='{"n":170,"seed":7,"sil":[[34,50],[92,112]]}' style="height:90px"></div></div>
+      <div>AMBIENTE<br><span style="font-size:14px">qué está pasando</span></div>
+      <div style="position:relative;height:50px">
+        <div class="abs" style="left:4%;top:4px;font-size:18px;color:#ddd">🐦 pájaros</div>
+        <div class="abs" style="left:46%;top:4px;font-size:18px;color:#ddd">🚗 auto pasa</div>
+        <div class="abs" style="left:76%;top:4px;font-size:18px;color:#ddd">🎵 golpe de música</div>
+      </div>
+    </div>
+    <div style="position:relative;height:30px;margin-left:170px">
+      <div class="abs" style="left:21%;top:0;font-size:16px;color:#FF6A2B;font-weight:700">↑ pausa 1.1 s: corte limpio</div>
+      <div class="abs" style="left:56%;top:0;font-size:16px;color:#FF6A2B;font-weight:700">↑ pausa: entra el whoosh</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr) 220px;gap:22px;margin-top:30px;align-items:center">
+    <div class="card"><div class="tag">Qué se dijo</div><div class="ct">Whisper</div><div class="cp">Cada palabra con su tiempo exacto.</div></div>
+    <div class="card"><div class="tag">Qué está pasando</div><div class="ct">Gemini</div><div class="cp">Tono, ambiente y música.</div></div>
+    <div class="card"><div class="tag">Cuándo y cuánto</div><div class="ct">Medición</div><div class="cp">Silencios y golpes para cortar justo.</div></div>
+    <div data-c='{"phones":true,"mood":"happy"}' style="width:180px"></div>
+  </div>
+  <div class="trk" data-track="1"></div>
+</div>
+
+<!-- 11 EL SONIDO TIENE LÍNEA DE TIEMPO (loop) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">02 · Problema 2 · Escuchar</div>
+  <h2>El sonido también tiene <b>una línea de tiempo.</b></h2>
+  <p class="sub">Si Claude solo recibe el texto, no sabe dónde hay pájaros, pausas o golpes de música. Todo eso decide un corte.</p>
+  <div class="card" style="margin-top:44px;padding:34px 40px 30px">
+    <div style="display:flex;justify-content:space-between;font-size:14px;color:#666;margin-left:160px" class="mono"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span><span>10s</span><span>12s</span></div>
+    <div style="display:grid;grid-template-columns:150px 1fr;gap:16px 10px;margin-top:12px;align-items:center;font-size:16px;color:#8f8b85">
+      <div>VOZ</div>
+      <div style="position:relative;height:50px">
+        <div class="abs" style="left:2%;width:30%;height:50px;border-radius:10px;background:#3a2015;color:#fff;font-size:18px;padding:13px 14px">Hay lugares donde</div>
+        <div class="abs" style="left:41%;width:38%;height:50px;border-radius:10px;background:#3a2015;color:#fff;font-size:18px;padding:13px 14px">el tiempo parece detenerse.</div>
+      </div>
+      <div>AMBIENTE</div>
+      <div style="position:relative;height:50px"><div class="abs" style="left:20%;width:18%;height:50px;border-radius:10px;background:#1f3a2c;color:#bfe;font-size:17px;padding:13px 14px">🐦 pájaros</div></div>
+      <div>MÚSICA</div>
+      <div style="position:relative;height:50px"><div class="abs" style="left:0;right:0;height:50px;border-radius:10px;background:#2c2440"></div><div class="abs" style="left:74%;top:-6px;width:6px;height:62px;background:#c49bff;border-radius:3px"></div></div>
+      <div></div>
+      <div style="position:relative;height:0"><div class="ph11" style="top:-200px;bottom:-6px;height:206px"></div></div>
+    </div>
+    <div style="position:relative;height:150px;margin-left:160px;margin-top:20px">
+      <div class="ev11 card" style="left:8%;top:0;width:300px;padding:16px 18px;background:#1f3a2c;animation-name:e1"><div class="tag" style="color:#7fe0b0">1 · 00:03.4 · pájaros</div><div class="cp" style="font-size:16px;color:#ddd">No cortar encima, o usarlos de ambiente.</div></div>
+      <div class="ev11 card" style="left:36%;top:0;width:300px;padding:16px 18px;background:#3a2015;animation-name:e2"><div class="tag">2 · 00:04.5 · pausa 1.1 s</div><div class="cp" style="font-size:16px;color:#ddd">Corte limpio sin partir una palabra.</div></div>
+      <div class="ev11 card" style="left:66%;top:0;width:300px;padding:16px 18px;background:#2c2440;animation-name:e3"><div class="tag" style="color:#c49bff">3 · 00:09.0 · golpe de música</div><div class="cp" style="font-size:16px;color:#ddd">Cambio de plano justo en el golpe.</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:26px">
+    <div class="sol" style="max-width:1000px"><b>Solución</b>Juntar la transcripción, la medición del audio y lo que entiende Gemini en una sola línea de tiempo.</div>
+    <div data-c='{"plugs":true,"mood":"flat","item":"question"}' style="width:130px"></div>
+  </div>
+  <div class="trk" data-track="1"></div>
+</div>
+
+<!-- 12 DÓNDE EDITA CLAUDE -->
+<div class="s">
+  <div class="k">02 · Problema 3 · Dónde edita</div>
+  <h2>¿Dónde edita <b>Claude?</b></h2>
+  <p class="sub">Hay tres formas. Una casi no sirve.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:50px">
+    <div class="card" style="opacity:.6">
+      <div class="frame" style="height:250px;background:#111">
+        <div class="abs" style="left:20px;right:20px;top:20px;height:26px;background:#222;border-radius:6px"></div>
+        <div class="abs" style="left:20px;top:60px;width:120px;bottom:20px;background:#222;border-radius:6px"></div>
+        <div class="abs" style="left:150px;right:20px;top:60px;bottom:80px;background:#1a1a1a;border-radius:6px"></div>
+        <div class="abs" style="left:150px;right:20px;bottom:20px;height:50px;background:#222;border-radius:6px"></div>
+        <div class="abs" style="left:200px;top:110px;font-size:40px">🖱️</div><div class="abs" style="left:290px;top:150px;font-size:40px">🖱️</div><div class="abs" style="left:240px;top:180px;font-size:40px">❓</div>
+      </div>
+      <div class="tag" style="color:#888;margin-top:20px">Opción 1 · ✕</div><div class="ct">Usar la pantalla</div><div class="cp">Hace clics como una persona. Lento y frágil.</div>
+    </div>
+    <div class="card">
+      <div class="frame" style="height:250px;background:#111;display:flex;align-items:center;justify-content:center">
+        <div data-c='{"look":1}' style="width:120px"></div>
+        <svg width="160" height="60"><path d="M0 30 H160" stroke="#FF6A2B" stroke-width="8" stroke-dasharray="4 10" stroke-linecap="round"/></svg>
+        <div style="width:110px;height:110px;border-radius:24px;background:#222;display:grid;place-items:center;font-weight:800;font-size:34px;color:#fff">App</div>
+      </div>
+      <div class="tag" style="margin-top:20px">Opción 2</div><div class="ct">Conectarse por MCP</div><div class="cp">Habla directo con el programa: Magnific, Photoshop, After Effects.</div>
+    </div>
+    <div class="card" style="box-shadow:inset 0 0 0 2px #FF6A2B">
+      <div class="frame" style="height:250px;background:#111;padding:26px">
+        <div style="display:flex;gap:4px;margin-top:10px"><div style="width:30%;height:40px;background:#3a5a7a;border-radius:5px"></div><div style="width:45%;height:40px;background:#3a5a7a;border-radius:5px"></div><div style="width:25%;height:40px;background:#3a5a7a;border-radius:5px"></div></div>
+        <div style="display:flex;gap:4px;margin-top:8px"><div style="width:20%"></div><div style="width:28%;height:30px;background:#FF6A2B;border-radius:5px"></div><div style="width:10%"></div><div style="width:28%;height:30px;background:#FF6A2B;border-radius:5px"></div></div>
+        <div style="display:flex;gap:4px;margin-top:8px"><div style="width:28%"></div><div style="width:6%;height:24px;background:#2fbf71;border-radius:5px"></div><div style="width:40%"></div><div style="width:6%;height:24px;background:#2fbf71;border-radius:5px"></div></div>
+        <div style="height:40px;margin-top:8px;background:#2a2a2a;border-radius:5px"></div>
+        <div style="font-size:15px;color:#888;margin-top:14px">Claude arma la línea de tiempo → te da el proyecto</div>
+      </div>
+      <div class="tag" style="margin-top:20px">Opción 3</div><div class="ct">Armar el video con código</div><div class="cp">Escribe la edición por su cuenta y te devuelve el editable.</div>
+    </div>
+  </div>
+  <div class="trk" data-track="2"></div>
+</div>
+
+<!-- 13 EL ERROR DE USAR LA PANTALLA (loop) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">02 · Problema 3 · Opción 1 · Usar la pantalla</div>
+  <h2>Así se equivoca Claude <b>cuando usa la pantalla.</b></h2>
+  <div style="display:grid;grid-template-columns:1160px 1fr;gap:50px;margin-top:40px">
+    <div class="frame" style="height:640px;background:#141414;border:2px solid #2b2b2b">
+      <div class="abs" style="left:0;right:0;top:0;height:40px;background:#1f1f1f;display:flex;align-items:center;gap:8px;padding-left:14px"><span style="width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="width:12px;height:12px;border-radius:50%;background:#28c840"></span><span style="margin-left:20px;font-size:14px;color:#777">Editor de video</span></div>
+      <div class="abs" style="left:16px;top:56px;width:250px;height:300px;background:#1c1c1c;border-radius:8px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start"><div style="height:60px;background:#3a5a7a;border-radius:5px"></div><div style="height:60px;background:#5a3a2a;border-radius:5px"></div><div style="height:60px;background:#2a4a3a;border-radius:5px"></div><div style="height:60px;background:#4a3a5a;border-radius:5px"></div></div>
+      <div class="abs" style="left:284px;top:56px;right:16px;height:300px;background:#0b0b0b;border-radius:8px;display:grid;place-items:center;color:#444;font-size:18px">vista previa</div>
+      <div class="abs" style="left:16px;right:16px;top:372px;bottom:16px;background:#1c1c1c;border-radius:8px;padding:16px">
+        <div style="display:grid;grid-template-columns:90px 1fr;gap:10px;font-size:13px;color:#777;align-items:center">
+          <div>TEXTO</div><div style="height:44px;background:#222;border-radius:6px"></div>
+          <div>VIDEO</div><div style="height:44px;background:#222;border-radius:6px;display:flex;gap:4px;padding:3px"><div style="width:180px;background:#3a5a7a;border-radius:5px"></div></div>
+          <div>AUDIO</div><div style="height:44px;background:#222;border-radius:6px"></div>
+        </div>
+      </div>
+      <div class="drag13"></div>
+      <svg class="cur13" viewBox="0 0 24 24"><path d="M3 2 L3 20 L8 15 L12 23 L15 22 L11 14 L18 14 Z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+      <div class="think13" style="left:820px;top:70px">📸 captura… pensando… 4 s</div>
+      <div class="x13" style="left:600px;top:420px;animation-name:xa">✕ Lo soltó en la pista de audio</div>
+      <div class="menu13"><div>Exportar</div><div style="color:#fff;background:#FF6A2B44;border-radius:4px;padding-left:6px">Eliminar proyecto</div><div>Ajustes</div></div>
+      <div class="x13" style="left:640px;top:150px;animation-name:xb">✕ El menú cambió de lugar</div>
+    </div>
+    <div style="padding-top:20px">
+      <div class="tag" style="margin-bottom:24px">Por qué falla</div>
+      <div class="ins"><span>1</span><div>Ve la pantalla como fotos: <b>captura, piensa, hace clic</b>. Cada paso tarda segundos.</div></div>
+      <div class="ins"><span>2</span><div>Si un botón o un menú <b>se mueve</b>, se pierde.</div></div>
+      <div class="ins"><span>3</span><div>Arrastrar y soltar es donde <b>más se equivoca</b>.</div></div>
+      <div class="ins"><span>4</span><div>La interfaz está hecha para <b>ojos y manos humanas</b>, no para la IA.</div></div>
+      <div class="sol" style="margin-top:34px"><b>Solución</b>Usar la pantalla solo para lo que no tiene otra vía. Lo demás, por MCP o con código.</div>
+    </div>
+  </div>
+  <div class="trk" data-track="2"></div>
+</div>
+
+<!-- 14 CÓMO FUNCIONA MCP (loop) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">02 · Problema 3 · Opción 2 · Conectarse por MCP</div>
+  <h2>Cómo funciona <b>una conexión MCP.</b></h2>
+  <p class="sub">MCP es un conector: le da a Claude acceso directo a las funciones de un programa, sin clics.</p>
+  <div style="position:relative;height:470px;margin-top:40px">
+    <svg class="abs" style="left:0;top:0" width="1700" height="470"><path d="M250 190 H 1420" stroke="#333" stroke-width="4" stroke-dasharray="6 12"/><path d="M1420 340 H 250" stroke="#2a3a2a" stroke-width="4" stroke-dasharray="6 12"/></svg>
+    <div class="abs" style="left:0;top:60px;text-align:center;width:250px"><div data-c='{"mood":"happy","look":1}' style="width:200px;margin:0 auto"></div><div class="ct" style="font-size:24px">Claude</div></div>
+    <div class="abs card glow14" style="left:620px;top:110px;width:420px;height:300px;text-align:center;padding-top:40px;box-shadow:inset 0 0 0 2px #FF6A2B"><div style="font-size:60px">🔌</div><div class="ct">Conector MCP</div><div class="cp" style="font-size:17px">traduce el pedido a una acción exacta del programa</div></div>
+    <div class="abs card" style="left:1420px;top:110px;width:280px;height:300px;text-align:center;padding-top:40px"><div style="width:110px;height:110px;border-radius:26px;background:#111;border:2px solid #444;margin:0 auto;display:grid;place-items:center;font-weight:800;font-size:28px">Mg</div><div class="ct" style="font-size:24px">Magnific</div><div class="cp" style="font-size:16px">genera de verdad</div></div>
+    <div class="msg14">«Pasá este render a foto real, vertical»</div>
+    <div class="cmd14">mejorar(render, 9:16, 2k)</div>
+    <div class="res14" style="background-image:url(img/dt_mejora.jpg)"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:20px">
+    <div class="card" style="padding:22px"><div class="tag">1</div><div class="cp" style="color:#ddd">Le pedís en tus palabras.</div></div>
+    <div class="card" style="padding:22px"><div class="tag">2</div><div class="cp" style="color:#ddd">El conector lo vuelve una orden exacta.</div></div>
+    <div class="card" style="padding:22px"><div class="tag">3</div><div class="cp" style="color:#ddd">El programa la hace. Cero clics.</div></div>
+    <div class="card" style="padding:22px"><div class="tag">Ojo</div><div class="cp" style="color:#ddd">Solo puede lo que el conector permite.</div></div>
+  </div>
+  <div class="trk" data-track="2"></div>
+</div>
+
+<!-- 15 CADA CORTE ES UNA INSTRUCCIÓN -->
+<div class="s">
+  <div class="k">02 · Problema 3 · Opción 3 · Armar con código</div>
+  <h2>Cada corte es una instrucción <b>que se puede revisar.</b></h2>
+  <p class="sub">Lo que Claude escribe, en palabras de editor. Cambiar un número cambia el video.</p>
+  <div style="display:grid;grid-template-columns:700px 1fr;gap:50px;margin-top:50px">
+    <div class="card" style="font-size:22px;line-height:1.9">
+      <div><span class="mono" style="color:#FF6A2B">0:00</span> &nbsp;Toma de dron, 5 segundos</div>
+      <div><span class="mono" style="color:#FF6A2B">0:02</span> &nbsp;Zoom suave al 115 %</div>
+      <div><span class="mono" style="color:#FF6A2B">0:02</span> &nbsp;Whoosh en la pausa</div>
+      <div><span class="mono" style="color:#FF6A2B">0:03</span> &nbsp;Entra «15 minutos» grande</div>
+      <div><span class="mono" style="color:#FF6A2B">0:05</span> &nbsp;Corte al interior, en el golpe</div>
+      <div style="color:#777;font-size:18px;margin-top:14px">↳ queda escrito: se puede revisar y repetir</div>
+    </div>
+    <div class="card" style="padding:30px">
+      <div style="display:flex;justify-content:space-between;font-size:14px;color:#666;margin-left:130px" class="mono"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span></div>
+      <div style="display:grid;grid-template-columns:120px 1fr;gap:10px;margin-top:10px;align-items:center;font-size:15px;color:#8f8b85">
+        <div>VIDEO</div><div style="height:56px;background:#3a5a7a;border-radius:8px;display:flex;align-items:center;padding-left:14px;color:#fff;font-size:16px">dron.mp4</div>
+        <div>ZOOM</div><div style="position:relative;height:40px"><div class="abs" style="left:40%;right:0;height:40px;background:#6a4aa0;border-radius:8px;color:#fff;padding:8px 12px;font-size:15px">115 %</div></div>
+        <div>TEXTO</div><div style="position:relative;height:40px"><div class="abs" style="left:58%;right:0;height:40px;background:#FF6A2B;border-radius:8px;color:#fff;padding:8px 12px;font-size:15px">15 minutos</div></div>
+        <div>SONIDO</div><div style="position:relative;height:40px"><div class="abs" style="left:38%;width:12%;height:40px;background:#2fbf71;border-radius:8px;color:#fff;padding:8px 12px;font-size:15px">whoosh</div></div>
+      </div>
+      <div style="position:relative;height:300px;margin-top:20px;margin-left:130px">
+        <div class="abs" style="left:58%;top:-260px;bottom:20px;width:3px;background:#fff"></div>
+        <div class="frame abs" style="left:28%;width:260px;height:250px;top:20px;background:linear-gradient(180deg,#5d7d95,#2a3a2a);transform:scale(1.15)"><div class="abs" style="left:0;right:0;top:90px;text-align:center;font-weight:800;color:#fff;font-size:36px">15 minutos</div></div>
+        <div class="abs" style="left:63%;top:270px;font-size:15px;color:#aaa">segundo 3: zoom + texto</div>
+      </div>
+    </div>
+  </div>
+  <div class="trk" data-track="2"></div>
+</div>
+
+<!-- 16 SONIDOS CON FUNCIÓN (loop) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">02 · Problema 3 · Biblioteca de sonidos</div>
+  <h2>Cada sonido tiene <b>una función.</b></h2>
+  <p class="sub">Si cada efecto tiene su rol anotado, Claude sabe qué usar y dónde.</p>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:40px">
+    <div class="card cd16" style="animation-name:c1"><div style="font-size:46px">💥</div><div class="tag" style="margin-top:8px">Entra un texto</div><div class="ct">Clack</div><div class="cp" style="font-size:18px">El sonido firma de cada elemento.</div></div>
+    <div class="card cd16" style="animation-name:c2"><div style="font-size:46px">💨</div><div class="tag" style="margin-top:8px;color:#2fbf71">Cambia la escena</div><div class="ct">Whoosh</div><div class="cp" style="font-size:18px">Conecta un plano con el siguiente.</div></div>
+    <div class="card cd16" style="animation-name:c3"><div style="font-size:46px">✨</div><div class="tag" style="margin-top:8px;color:#c49bff">Momento clave</div><div class="ct">Barrido</div><div class="cp" style="font-size:18px">Una o dos veces por video, no más.</div></div>
+    <div class="card"><div style="font-size:46px">🎙️</div><div class="tag" style="margin-top:8px">Hace falta narrar</div><div class="ct">Voz</div><div class="cp" style="font-size:18px">Se genera o se clona para cambiar una frase.</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:240px 1fr;gap:30px;margin-top:30px">
+    <div class="frame prev16" style="height:330px;border-radius:20px"><div class="txt16 abs" style="left:0;right:0;top:130px;text-align:center;font-weight:800;color:#fff;font-size:30px">15 min</div></div>
+    <div class="card" style="padding:28px 30px">
+      <div style="display:grid;grid-template-columns:120px 1fr;gap:16px 10px;align-items:center;font-size:15px;color:#8f8b85">
+        <div>VIDEO</div><div style="position:relative;height:44px;display:flex;gap:4px"><div style="width:42%;background:#3a5a7a;border-radius:8px"></div><div style="width:38%;background:#5a3a20;border-radius:8px"></div><div style="width:20%;background:#2c2440;border-radius:8px"></div></div>
+        <div>VOZ</div><div style="position:relative;height:40px"><div class="abs" style="left:0;width:38%;height:40px;background:#3a2015;border-radius:8px"></div><div class="abs" style="left:48%;width:30%;height:40px;background:#3a2015;border-radius:8px"></div></div>
+        <div>EFECTOS</div><div style="position:relative;height:40px"><div class="sfx16" style="left:9%;background:#FF6A2B;animation-name:s1">💥 clack</div><div class="sfx16" style="left:38%;background:#2fbf71;animation-name:s2">💨 whoosh</div><div class="sfx16" style="left:79%;background:#8a6ad0;animation-name:s3">✨ barrido</div></div>
+        <div></div><div style="position:relative;height:0"><div class="ph16" style="top:-176px;height:180px;bottom:auto"></div></div>
+      </div>
+      <div style="font-size:18px;color:#aaa;margin-top:30px">Regla: la voz va primero. El whoosh entra en su pausa y termina en el corte.</div>
+    </div>
+  </div>
+  <div class="trk" data-track="2"></div>
+</div>
+
+<!-- 17 EL TALLER -->
+<div class="s">
+  <div class="k">02 · Problema 4 · Contexto</div>
+  <h2>La memoria vive en <b>archivos enlazados.</b></h2>
+  <p class="sub">No todo en uno solo. Cada archivo dice cuál leer después, y Claude lee solo lo que necesita.</p>
+  <div class="abs" style="left:110px;top:440px;width:1300px;height:520px">
+    <svg class="abs" width="1300" height="520"><g stroke="#FF6A2B" stroke-width="3" fill="none"><path d="M230 90 C 330 90, 330 250, 430 250"/><path d="M660 250 C 760 250, 760 110, 860 110"/><path d="M660 250 C 760 250, 760 390, 860 390"/></g></svg>
+    <div class="abs card" style="left:0;top:20px;width:230px;padding:22px"><div style="font-size:40px">📘</div><div class="ct" style="font-size:24px">REGLAS</div><div class="cp" style="font-size:16px">cómo trabajo siempre: entregas, nombres, estilo</div></div>
+    <div class="abs card" style="left:430px;top:170px;width:230px;padding:22px"><div style="font-size:40px">🏢</div><div class="ct" style="font-size:24px">CLIENTE</div><div class="cp" style="font-size:16px">quién es, qué vende, su marca</div></div>
+    <div class="abs card" style="left:860px;top:20px;width:260px;padding:22px"><div style="font-size:40px">🎬</div><div class="ct" style="font-size:24px">PROYECTO</div><div class="cp" style="font-size:16px">el brief y las decisiones</div></div>
+    <div class="abs card" style="left:860px;top:300px;width:260px;padding:22px"><div style="font-size:40px">🎯</div><div class="ct" style="font-size:24px">REFERENCIA</div><div class="cp" style="font-size:16px">lo que copiamos, medido</div></div>
+  </div>
+  <div class="abs" data-c='{"item":"book","arm":"hold","look":-1,"glasses":true}' style="width:260px;right:150px;top:470px"></div>
+  <div class="bub br" style="right:120px;top:350px;max-width:330px">Primero leo las reglas. Después, solo lo de este cliente.</div>
+  <div class="trk" data-track="3"></div>
+</div>
+
+<!-- 18 SKILLS -->
+<div class="s">
+  <div class="k">02 · Problema 4 · Skills</div>
+  <h2>Una skill es un proceso que <b>ya te funcionó</b>, guardado.</h2>
+  <div style="display:flex;align-items:center;gap:30px;margin-top:80px">
+    <div class="card" style="width:330px;text-align:center"><div style="font-size:60px">📋</div><div class="tag" style="margin-top:10px">Instrucciones</div><div class="ct" style="font-size:26px">El paso a paso</div></div>
+    <div class="arrow" style="font-size:60px">+</div>
+    <div class="card" style="width:330px;text-align:center"><div style="font-size:60px">🧠</div><div class="tag" style="margin-top:10px">Contexto</div><div class="ct" style="font-size:26px">Cómo decidir</div></div>
+    <div class="arrow" style="font-size:60px">+</div>
+    <div class="card" style="width:330px;text-align:center"><div style="font-size:60px">🧰</div><div class="tag" style="margin-top:10px">Herramientas</div><div class="ct" style="font-size:26px">Plantillas y efectos</div></div>
+    <div class="arrow" style="font-size:60px">=</div>
+    <div class="card" style="width:300px;text-align:center;background:#FF6A2B"><div style="font-size:60px">⚡</div><div class="tag" style="margin-top:10px;color:#fff">Skill</div><div class="ct" style="font-size:26px;color:#fff">Se repite sin explicarla otra vez</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 260px;gap:26px;margin-top:60px;align-items:end">
+    <div class="card"><div class="tag">Cuándo hacer una</div><div class="cp" style="color:#ddd;font-size:22px;margin-top:10px">Cuando un proceso te salió bien muchas veces.</div></div>
+    <div class="card"><div class="tag">O también</div><div class="cp" style="color:#ddd;font-size:22px;margin-top:10px">Cuando falla siempre en lo mismo: la skill guarda la solución.</div></div>
+    <div data-c='{"item":"star","mood":"happy"}' style="width:200px"></div>
+  </div>
+  <div class="trk" data-track="3"></div>
+</div>
+
+<!-- 19 EJEMPLO REAL DE SKILL -->
+<div class="s">
+  <div class="k">02 · Problema 4 · Ejemplo real</div>
+  <h2>Así nació una skill: <b>los textos de Elite Hosting.</b></h2>
+  <div style="display:flex;align-items:center;gap:26px;margin-top:30px">
+    <div>
+      <div class="tag" style="margin-bottom:12px">1 · Videos que hice a mano · mi referencia</div>
+      <div style="display:flex;gap:10px">
+        <div class="frame" style="width:136px;height:242px"><img src="img/ref_torrelife.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="frame" style="width:136px;height:242px"><img src="img/ref_allegro.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="frame" style="width:136px;height:242px"><img src="img/ref_canarias.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="frame" style="width:136px;height:242px"><img src="img/ref_arthaus.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+      </div>
+      <div class="note" style="margin-top:8px">Torre Life · Torre Allegro · Villas Canarias · Art Haus</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card" style="width:430px;padding:26px">
+      <div class="tag">2 · Claude los analiza</div>
+      <div style="font-size:20px;line-height:1.75;color:#ddd;margin-top:12px">◼ Montserrat Light + Bold<br>◼ conectora chica, palabra clave grande<br>◼ la palabra estrella detrás de ella<br>◼ entra con «Despliegue» en 0.5 s</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card" style="background:#FF6A2B;padding:30px 26px;text-align:center;width:250px"><div style="font-size:56px">⚡</div><div class="ct" style="color:#fff;font-size:26px">Skill<br>«Textos Elite»</div><div style="font-size:15px;color:#fff;opacity:.85">guía + parámetros guardados</div></div>
+  </div>
+  <div class="tag" style="margin-top:26px;margin-bottom:12px">3 · Resultados con la skill: los textos que Claude puso</div>
+  <div style="display:flex;gap:30px;align-items:flex-end">
+    <div class="card" style="padding:18px 20px"><div style="display:flex;gap:8px"><div class="frame" style="width:140px;height:249px"><img src="img/mike_final_1.8.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:140px;height:249px"><img src="img/mike_2.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:140px;height:249px"><img src="img/mike_3.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:140px;height:249px"><img src="img/mike_4.jpg" style="width:100%;height:100%;object-fit:cover"></div></div><div class="ct" style="font-size:20px;margin:12px 0 0">Miky's Place <span style="font-weight:300;color:#888">· Airbnb en el estero</span></div></div>
+    <div class="card" style="padding:18px 20px"><div style="display:flex;gap:8px"><div class="frame" style="width:140px;height:249px"><img src="img/dac_1.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:140px;height:249px"><img src="img/dac_2.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:140px;height:249px"><img src="img/dac_3.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:140px;height:249px"><img src="img/dac_4.jpg" style="width:100%;height:100%;object-fit:cover"></div></div><div class="ct" style="font-size:20px;margin:12px 0 0">DAC <span style="font-weight:300;color:#888">· Distribuidora Al Corte</span></div></div>
+    <div data-c='{"item":"star","arm":"wave","mood":"happy"}' style="width:130px"></div>
+  </div>
+  <div class="trk" data-track="3"></div>
+</div>
+
+<!-- 20 OJO CRÍTICO EN ARCHIVOS -->
+<div class="s l">
+  <div class="k">02 · Problema 4 · Tus recursos</div>
+  <h2>El ojo crítico <b>vive en archivos.</b></h2>
+  <p class="sub">Dale a Claude tus proyectos que funcionaron. Si no, empieza de cero cada vez.</p>
+  <div style="display:grid;grid-template-columns:1fr 120px 1fr;gap:20px;margin-top:70px;align-items:center">
+    <div class="card" style="height:380px;position:relative">
+      <div class="tag" style="color:#999">Antes</div><div class="ct">Todo revuelto</div>
+      <div class="abs" style="left:60px;top:150px;font-size:60px;transform:rotate(-12deg)">📁</div><div class="abs" style="left:190px;top:200px;font-size:48px;transform:rotate(18deg)">🎞️</div><div class="abs" style="left:310px;top:140px;font-size:56px;transform:rotate(-4deg)">📁</div><div class="abs" style="left:420px;top:230px;font-size:46px;transform:rotate(25deg)">🖼️</div><div class="abs" style="left:120px;top:270px;font-size:44px;transform:rotate(8deg)">🔊</div><div class="abs" style="left:520px;top:150px;font-size:52px;transform:rotate(-20deg)">📁</div>
+    </div>
+    <div class="arrow" style="text-align:center;font-size:70px">→</div>
+    <div class="card" style="height:380px">
+      <div class="tag">Ahora</div><div class="ct">Un mapa de tus éxitos</div>
+      <div style="font-size:22px;line-height:1.9;margin-top:16px;color:#333">📁 <b>RECAPS APROBADOS</b> <span style="color:#999">· estilo y ritmo</span><br>📁 <b>TEXTOS QUE FUNCIONARON</b> <span style="color:#999">· jerarquía</span><br>📁 <b>SONIDOS</b> <span style="color:#999">· cada uno con su función</span><br>📁 <b>CONVERSACIONES CON ÉXITO</b> <span style="color:#999">· qué se pidió</span></div>
+    </div>
+  </div>
+  <div class="abs" data-c='{"mood":"wow","look":1}' style="width:150px;left:880px;top:360px"></div>
+  <div class="trk" data-track="4"></div>
+</div>
+
+<!-- 21 CLAUDE COMPLETO -->
+<div class="s" style="background: radial-gradient(900px 700px at 50% 60%, #2a140b 0%, #0d0d0d 65%);">
+  <div class="k" style="text-align:center">Los cuatro problemas, resueltos</div>
+  <h2 style="text-align:center;margin:16px auto 0">Ya ve, escucha, tiene dónde editar <b>y sabe qué te importa.</b></h2>
+  <div class="abs" data-c='{"phones":true,"glasses":true,"arm":"wave","item":"wrench","mood":"happy"}' style="width:400px;left:760px;top:330px"></div>
+  <div class="abs card" style="left:260px;top:400px;width:360px"><div class="tag">✓ Ver</div><div class="cp" style="color:#ddd">Lentes: cuadros y hojas de contacto</div></div>
+  <div class="abs card" style="left:260px;top:640px;width:360px"><div class="tag">✓ Escuchar</div><div class="cp" style="color:#ddd">Audífonos: transcribe y mide</div></div>
+  <div class="abs card" style="right:260px;top:400px;width:360px"><div class="tag">✓ Programa</div><div class="cp" style="color:#ddd">Herramienta: MCP o código</div></div>
+  <div class="abs card" style="right:260px;top:640px;width:360px"><div class="tag">✓ Contexto</div><div class="cp" style="color:#ddd">Su libro: reglas, cliente y skills</div></div>
+  <div class="trk" data-track="4"></div>
+</div>
+
+<!-- 22 SIN ERRORES PERO MAL EDITADO -->
+<div class="s l">
+  <div class="k">03 · Resultados reales y cómo hacerlo</div>
+  <h2>Un video sin errores todavía puede estar <b>mal editado.</b></h2>
+  <p class="sub">Por eso pido una prueba de 3 a 5 segundos junto a la referencia, antes de armar todo.</p>
+  <div style="display:flex;justify-content:center;align-items:center;gap:60px;margin-top:40px">
+    <div style="text-align:center"><div class="phone" style="width:260px;height:520px;background:linear-gradient(180deg,#3a2a20,#111)"><div class="abs" style="left:0;right:0;top:200px;text-align:center;color:#fff"><div style="font-size:20px;font-weight:300">Vive</div><div style="font-size:52px;font-weight:800;line-height:1">frente</div><div style="font-size:20px;font-weight:300">al mar</div></div></div><div class="ct" style="font-size:22px;color:#111">Referencia</div></div>
+    <div style="text-align:center"><div data-c='{"mood":"flat","glasses":true}' style="width:120px;margin:0 auto"></div><div style="font-size:60px;color:#bbb">⇄</div></div>
+    <div style="text-align:center"><div class="phone" style="width:260px;height:520px;background:linear-gradient(180deg,#24323a,#0d1114)"><div class="abs" style="left:0;right:0;top:200px;text-align:center;color:#fff"><div style="font-size:20px;font-weight:300">Tu casa a</div><div style="font-size:52px;font-weight:800;line-height:1">15 min</div><div style="font-size:20px;font-weight:300">del centro</div></div></div><div class="ct" style="font-size:22px;color:#111">Prueba de Claude</div></div>
+    <div style="width:520px">
+      <div class="card" style="margin-bottom:14px"><div class="tag">Comparo</div><div class="cp">Tamaño de cada palabra · cuántas por bloque · dónde quedan respecto a la cara · cuánto duran</div></div>
+      <div class="card" style="margin-bottom:14px"><div class="tag">Claude revisa</div><div class="cp">Contraste, tiempos, legibilidad.</div></div>
+      <div class="card" style="background:#111"><div class="tag">Vos decidís</div><div class="cp" style="color:#ddd">El sentido, el ritmo y la jerarquía. Eso todavía es tuyo.</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Kevin Guevara</span><span>22</span></div>
+</div>
+
+<!-- 23 JERARQUÍA EJEMPLO REAL -->
+<div class="s">
+  <div class="k">03 · Resultados reales · Jerarquía de texto</div>
+  <h2>La IA puede animar cualquier palabra. <b>¿Cuál debería?</b></h2>
+  <p class="sub">Ejemplo real: Miky's Place, en el mismo segundo del video.</p>
+  <div style="display:flex;align-items:flex-start;gap:44px;margin-top:34px">
+    <div style="text-align:center">
+      <div class="phone" style="width:270px;height:480px;border-color:#2b2b2b"><img src="img/mike_crudo.jpg"></div>
+      <div class="tag" style="margin-top:16px;color:#888">0 · Toma cruda</div><div class="cp" style="font-size:17px">sin textos</div>
+    </div>
+    <div class="arrow" style="margin-top:200px">→</div>
+    <div style="text-align:center;position:relative">
+      <div class="phone" style="width:270px;height:480px;border-color:#ff4d4d"><img src="img/mike_antes_1.8.jpg"></div>
+      <div class="abs" style="left:40px;top:148px;width:190px;height:72px;border:3px solid #ff4d4d;border-radius:12px"></div>
+      <div class="tag" style="margin-top:16px;color:#ff6b6b">1 · Primera versión</div><div class="cp" style="font-size:17px">la frase entera sobre su cuerpo:<br>compite con ella</div>
+    </div>
+    <div class="arrow" style="margin-top:200px">→</div>
+    <div style="text-align:center;position:relative">
+      <div class="phone" style="width:270px;height:480px;border-color:#2fbf71"><img src="img/mike_final_1.8.jpg"></div>
+      <div class="abs" style="left:48px;top:78px;width:176px;height:76px;border:3px solid #2fbf71;border-radius:12px"></div>
+      <div class="tag" style="margin-top:16px;color:#2fbf71">2 · Versión final</div><div class="cp" style="font-size:17px">«tiempo» enorme detrás de su cabeza,<br>«detenerse» chica sobre el pecho</div>
+    </div>
+    <div style="width:430px;margin-left:20px">
+      <div class="card" style="margin-bottom:14px;padding:22px"><div class="tag">Nivel 1 · Grande</div><div class="cp" style="color:#ddd;font-size:18px">La palabra que carga el sentido: «tiempo», el precio, los minutos.</div></div>
+      <div class="card" style="margin-bottom:14px;padding:22px"><div class="tag">Nivel 2 · Chica</div><div class="cp" style="color:#ddd;font-size:18px">La conectora: «donde el», «a», «desde».</div></div>
+      <div class="card" style="margin-bottom:14px;padding:22px"><div class="tag">Lugar</div><div class="cp" style="color:#ddd;font-size:18px">Detrás de la cabeza, sin tapar la cara ni el cuerpo.</div></div>
+      <div class="card" style="padding:22px"><div class="tag">Una idea por vez</div><div class="cp" style="color:#ddd;font-size:18px">Una o dos palabras en pantalla, no la frase entera.</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Kevin Guevara</span><span>23</span></div>
+</div>
+
+<!-- 24 EDITABLE -->
+<div class="s">
+  <div class="k">03 · Resultados reales · El editable</div>
+  <h2>Claude me entrega el video <b>y el proyecto.</b> Yo lo termino.</h2>
+  <div style="display:grid;grid-template-columns:1fr 520px;gap:60px;margin-top:50px">
+    <div>
+      <div style="display:flex;align-items:center;gap:24px">
+        <div data-c='{"arm":"point","mood":"happy"}' style="width:170px;flex:none"></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;flex:1">
+          <div class="card" style="text-align:center;padding:22px 10px"><div style="width:90px;height:90px;border-radius:22px;background:#111;border:2px solid #444;margin:0 auto;display:grid;place-items:center;font-weight:800;font-size:26px">CC</div><div class="ct" style="font-size:20px">CapCut</div><div class="cp" style="font-size:16px">reels y redes</div></div>
+          <div class="card" style="text-align:center;padding:22px 10px"><div style="width:90px;height:90px;border-radius:22px;background:#1b0a33;border:2px solid #9a7cff;margin:0 auto;display:grid;place-items:center;font-weight:800;font-size:30px;color:#9a7cff">Pr</div><div class="ct" style="font-size:20px">Premiere</div><div class="cp" style="font-size:16px">recaps largos</div></div>
+          <div class="card" style="text-align:center;padding:22px 10px"><div style="width:90px;height:90px;border-radius:22px;background:#1b0a33;border:2px solid #c49bff;margin:0 auto;display:grid;place-items:center;font-weight:800;font-size:30px;color:#c49bff">Ae</div><div class="ct" style="font-size:20px">After Effects</div><div class="cp" style="font-size:16px">motion graphics</div></div>
+          <div class="card" style="text-align:center;padding:22px 10px"><div style="width:90px;height:90px;border-radius:22px;background:#061a2b;border:2px solid #31a8ff;margin:0 auto;display:grid;place-items:center;font-weight:800;font-size:30px;color:#31a8ff">Ps</div><div class="ct" style="font-size:20px">Photoshop</div><div class="cp" style="font-size:16px">fotos y diseño</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:30px">
+        <div class="tag">Lo que yo ajusto a mano</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;margin-top:14px;font-size:22px;color:#ddd"><div>✎ Jerarquía de un texto</div><div>✎ El ritmo de un corte</div><div>✎ Color y look final</div><div>✎ Lo que pide el cliente</div></div>
+      </div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="tag">Quién hace qué · ejemplo</div>
+      <svg viewBox="0 0 200 200" width="330" height="330" style="margin-top:20px"><circle cx="100" cy="100" r="80" fill="none" stroke="#333" stroke-width="34"/><circle cx="100" cy="100" r="80" fill="none" stroke="#FF6A2B" stroke-width="34" stroke-dasharray="402 503" transform="rotate(-90 100 100)"/><text x="100" y="96" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="34" fill="#fff">80 %</text><text x="100" y="122" text-anchor="middle" font-family="Montserrat" font-size="13" fill="#aaa">lo arma Claude</text></svg>
+      <div style="display:flex;justify-content:center;gap:24px;font-size:18px;color:#aaa;margin-top:10px"><span><span style="color:#FF6A2B">●</span> Claude: base y editable</span><span><span style="color:#555">●</span> Vos: el criterio</span></div>
+    </div>
+  </div>
+  <div class="ph abs" style="left:110px;bottom:60px">Demo en vivo: entrega de Claude → mis ajustes → versión final</div>
+  <div class="foot" style="justify-content:flex-end"><span>24</span></div>
+</div>
+
+<!-- 25 FLUJO -->
+<div class="s">
+  <div class="k">03 · Todo junto</div>
+  <h2>Un flujo de trabajo, <b>de punta a punta.</b></h2>
+  <div style="display:flex;align-items:center;gap:14px;margin-top:220px">
+    <div class="card" style="flex:1;text-align:center"><div style="font-size:54px">🎯</div><div class="tag" style="margin-top:8px">01</div><div class="ct" style="font-size:24px">Referencia</div><div class="cp" style="font-size:17px">qué queremos lograr</div></div><div class="arrow">→</div>
+    <div class="card" style="flex:1;text-align:center"><div style="font-size:54px">📘</div><div class="tag" style="margin-top:8px">02</div><div class="ct" style="font-size:24px">Contexto</div><div class="cp" style="font-size:17px">cliente, reglas y skill</div></div><div class="arrow">→</div>
+    <div class="card" style="flex:1;text-align:center;background:#2a1a12;box-shadow:inset 0 0 0 2px #FF6A2B"><div data-c='{"phones":true,"glasses":true}' style="width:90px;margin:0 auto"></div><div class="tag" style="margin-top:8px">03</div><div class="ct" style="font-size:24px">Claude edita</div><div class="cp" style="font-size:17px">ve, escucha y arma</div></div><div class="arrow">→</div>
+    <div class="card" style="flex:1;text-align:center"><div style="font-size:54px">🔍</div><div class="tag" style="margin-top:8px">04</div><div class="ct" style="font-size:24px">Revisión</div><div class="cp" style="font-size:17px">contra la referencia</div></div><div class="arrow">→</div>
+    <div class="card" style="flex:1;text-align:center"><div style="font-size:54px">✎</div><div class="tag" style="margin-top:8px">05</div><div class="ct" style="font-size:24px">Editable</div><div class="cp" style="font-size:17px">ajuste a mano y entrega</div></div>
+  </div>
+  <svg width="1700" height="120" viewBox="0 0 1700 120" style="margin-top:10px"><path d="M1060 6 C 1060 100, 700 100, 700 10" stroke="#FF6A2B" stroke-width="4" fill="none" stroke-dasharray="10 10"/><path d="M688 26 L700 8 L714 26" stroke="#FF6A2B" stroke-width="4" fill="none"/><text x="880" y="112" text-anchor="middle" font-family="Montserrat" font-size="20" fill="#FF6A2B">lo que falla regresa a Claude</text></svg>
+  <div class="foot"><span>Kevin Guevara</span><span>25</span></div>
+</div>
+
+<!-- 25b CASO REAL CIELO ROJO -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">03 · Resultados reales · Caso 1</div>
+  <h2>Cielo Rojo: <b>7 videos navideños</b> con Claude Code.</h2>
+  <div style="display:grid;grid-template-columns:360px 40px 330px 40px 470px 40px 1fr;align-items:stretch;margin-top:36px">
+    <div class="card" style="padding:20px"><div class="tag">1 · Referencias</div><div style="display:flex;gap:6px;margin-top:12px"><div class="frame" style="width:74px;height:132px"><img src="img/cr_ref1.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:74px;height:132px"><img src="img/cr_ref2.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:74px;height:132px"><img src="img/cr_ref3.jpg" style="width:100%;height:100%;object-fit:cover"></div><div class="frame" style="width:74px;height:132px"><img src="img/cr_ref4.jpg" style="width:100%;height:100%;object-fit:cover"></div></div><div class="cp" style="font-size:15px;margin-top:10px">un video de referencia por cada pieza</div></div>
+    <div class="arrow" style="align-self:center;text-align:center">→</div>
+    <div class="card" style="padding:20px"><div class="tag">2 · Contexto</div><div style="font-size:16px;line-height:1.75;color:#ddd;margin-top:10px">◼ los textos de la presentación<br>◼ la línea navideña de la marca<br>◼ la cortina final<br>◼ «igual a la referencia»</div></div>
+    <div class="arrow" style="align-self:center;text-align:center">→</div>
+    <div class="card" style="padding:20px;display:flex;gap:16px"><div style="flex:1"><div class="tag">3 · Material y vista previa</div><div style="font-size:15px;line-height:1.6;color:#ddd;margin-top:10px">Le di las carpetas y le dije qué tomas buscar. <b style="color:#FF6A2B">Vista previa, no cuadro por cuadro:</b> 328 tomas en hojas, menos créditos.</div></div><div class="frame" style="width:190px;height:170px;flex:none"><img src="img/cr_hoja.jpg" style="width:100%;height:100%;object-fit:cover"></div></div>
+    <div class="arrow" style="align-self:center;text-align:center">→</div>
+    <div class="card" style="padding:20px;background:#2a1a12;box-shadow:inset 0 0 0 2px #FF6A2B"><div class="tag">4 · Entrega</div><div style="font-size:16px;line-height:1.6;color:#ddd;margin-top:10px">7 videos + sus proyectos de CapCut, en 3 formatos.</div></div>
+  </div>
+  <div style="display:flex;gap:14px;margin-top:34px;justify-content:center"><div class="frame vslot" style="width:222px;height:395px;border-radius:16px"><video src="vid/cr1.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="frame vslot" style="width:222px;height:395px;border-radius:16px"><video src="vid/cr2.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="frame vslot" style="width:222px;height:395px;border-radius:16px"><video src="vid/cr3.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="frame vslot" style="width:222px;height:395px;border-radius:16px"><video src="vid/cr4.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="frame vslot" style="width:222px;height:395px;border-radius:16px"><video src="vid/cr5.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="frame vslot" style="width:222px;height:395px;border-radius:16px"><video src="vid/cr6.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="frame vslot" style="width:222px;height:395px;border-radius:16px"><video src="vid/cr7.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div></div>
+  <div class="foot" style="justify-content:flex-end"><span>Cielo Rojo · noviembre 2026</span></div>
+</div>
+
+<!-- 25c CASO REAL CANTERA: EL ERROR -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">03 · Resultados reales · Caso 2</div>
+  <h2>Cantera JOB: <b>el error estuvo en mi pedido.</b></h2>
+  <p class="sub">Video para enseñar a pedir material en la web. Puse la referencia y pedí lo que quería… pero lo pedí mal.</p>
+  <div style="display:grid;grid-template-columns:300px 1fr 300px;gap:50px;margin-top:34px;align-items:start">
+    <div style="text-align:center"><div class="frame vslot" style="width:300px;height:533px;border-radius:24px;box-shadow:0 0 0 4px #ff4d4d"><video src="vid/cant_v1.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="tag" style="margin-top:14px;color:#ff6b6b">✕ Primera versión</div><div class="cp" style="font-size:16px">estática, sin el estilo de la referencia</div></div>
+    <div>
+      <div style="display:flex;align-items:center;gap:18px"><div data-c='{"mood":"flat","item":"question","look":-1}' style="width:120px"></div><div style="font-size:50px;font-weight:700;letter-spacing:-.02em">¿Qué pedí mal?</div></div>
+      <div class="card" style="padding:20px 24px;margin-top:18px"><div class="ins" style="margin:0"><span>1</span><div>Le dije <b>«analizá la referencia»</b>. Pero Claude no ve el video: ve fotos sueltas. La analizó mal.</div></div></div>
+      <div class="card" style="padding:20px 24px;margin-top:12px"><div class="ins" style="margin:0"><span>2</span><div>No le dije <b>qué efectos</b> quería.</div></div></div>
+      <div class="card" style="padding:20px 24px;margin-top:12px"><div class="ins" style="margin:0"><span>3</span><div>No le dije <b>qué tipografía</b> quería.</div></div></div>
+      <div class="sol" style="margin-top:22px;font-size:19px"><b>La solución</b>Corregí mi pedido: describí la referencia, nombré los efectos y la tipografía. Ahí llegó el resultado final.</div>
+    </div>
+    <div style="text-align:center"><div class="frame vslot" style="width:300px;height:533px;border-radius:24px;box-shadow:0 0 0 4px #2fbf71"><video src="vid/cant_v6.mp4" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video></div><div class="tag" style="margin-top:14px;color:#2fbf71">✓ Versión final</div><div class="cp" style="font-size:16px">la que se entregó</div></div>
+  </div>
+  <div class="foot" style="justify-content:flex-end"><span>Cantera JOB · diciembre 2026</span></div>
+</div>
+
+<!-- 26 MAGNIFIC (loop, imágenes reales) -->
+<div class="s">
+  <div class="loop">en loop</div>
+  <div class="k">04 · Automatizaciones · Magnific conectado a Claude</div>
+  <h2>De un render 3D a <b>fotos reales.</b></h2>
+  <div style="display:grid;grid-template-columns:1000px 1fr;gap:40px;margin-top:40px">
+    <div>
+      <div class="frame st26" style="height:560px;animation-name:g1">
+        <img src="img/dt_render.jpg" style="width:100%;height:100%;object-fit:cover">
+        <div class="wipe26" style="background-image:url(img/dt_mejora.jpg)"></div>
+        <div class="line26"></div>
+        <div class="abs tag26" style="left:20px;top:20px;background:#000a;color:#fff;font:700 15px Montserrat;letter-spacing:.14em;padding:8px 14px;border-radius:8px"></div>
+      </div>
+      <div class="note" style="margin-top:10px">Ejemplo real: Downtown Maquilishuat, Escena 166 · el render del arquitecto y su versión en Magnific</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start">
+      <div class="card st26" style="padding:16px;grid-column:span 2;animation-name:g2"><div class="tag">1 · Mejora</div><div class="cp" style="font-size:16px">misma arquitectura, luz y texturas reales</div></div>
+      <div class="frame st26" style="height:330px;animation-name:g3"><img src="img/dt_vertical.jpg" style="width:100%;height:100%;object-fit:cover"><div class="abs" style="left:10px;top:10px;background:#000a;color:#fff;font:700 13px Montserrat;padding:6px 10px;border-radius:6px">2 · VERTICAL</div></div>
+      <div class="st26" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;height:330px;animation-name:g4;border-radius:12px"><img src="img/dt_angulo1.jpg" style="width:100%;height:162px;object-fit:cover;border-radius:8px"><img src="img/dt_angulo2.jpg" style="width:100%;height:162px;object-fit:cover;border-radius:8px"><img src="img/dt_angulo3.jpg" style="width:100%;height:162px;object-fit:cover;border-radius:8px"><img src="img/dt_angulo4.jpg" style="width:100%;height:162px;object-fit:cover;border-radius:8px"></div>
+      <div class="note" style="grid-column:span 2">3 · Ángulos nuevos de la misma calle</div>
+      <div class="sol" style="grid-column:span 2;margin-top:8px"><b>Regla de oro</b>No inventar: mismos árboles, misma calle, mismo encuadre. Probar una antes del lote.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 27 MAGNIFIC EJEMPLO REAL: A MANO vs CLAUDE -->
+<div class="s">
+  <div class="k">04 · Automatizaciones · Ejemplo real</div>
+  <h2>Primero lo hice a mano. <b>Después, Claude lo replicó.</b></h2>
+  <div style="display:grid;grid-template-columns:1fr 120px 1fr;gap:10px;margin-top:50px;align-items:start">
+    <div>
+      <div class="frame" style="height:410px;box-shadow:0 0 0 2px #333"><img src="img/space_vitrea_mapa.png" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="tag" style="margin-top:20px;color:#aaa">Yo · a mano</div>
+      <div class="ct">Casa Vitrea 120 m² · 1 nivel</div>
+      <div class="cp" style="font-size:19px">Armé el Space nodo por nodo: renders → mejora → recortes → video. Así encontré el método.</div>
+    </div>
+    <div style="text-align:center;padding-top:150px"><div class="arrow" style="font-size:70px">→</div><div data-c='{"glasses":true,"mood":"happy","look":1}' style="width:100px;margin:10px auto 0"></div></div>
+    <div>
+      <div class="frame" style="height:410px;box-shadow:0 0 0 3px #FF6A2B"><img src="img/space_downtown_mapa.png" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="tag" style="margin-top:20px">Claude · con el mismo método</div>
+      <div class="ct">Downtown Maquilishuat</div>
+      <div class="cp" style="font-size:19px">Le di el método y los renders. Claude armó el Space solo: 26 renders en columnas, cada uno con su mejora, su vertical y sus ángulos.</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px">
+    <div class="card" style="padding:22px"><div class="tag">1 · Lo hago a mano una vez</div><div class="cp" style="color:#ddd;font-size:18px">Hasta que el resultado me convence.</div></div>
+    <div class="card" style="padding:22px"><div class="tag">2 · Lo guardo como método</div><div class="cp" style="color:#ddd;font-size:18px">Prompts, modelo, formato y orden.</div></div>
+    <div class="card" style="padding:22px;background:#2a1a12;box-shadow:inset 0 0 0 2px #FF6A2B"><div class="tag">3 · Claude lo repite</div><div class="cp" style="color:#ddd;font-size:18px">Con otro proyecto, sin que yo arme nada.</div></div>
+  </div>
+  <div class="foot"><span>Kevin Guevara</span><span>29</span></div>
+</div>
+
+<!-- 28 CLAUDE DESIGN -->
+<div class="s">
+  <div class="k">04 · Claude Design</div>
+  <h2>Diseñar en Claude Design, <b>terminar en tu programa.</b></h2>
+  <div style="display:flex;align-items:center;gap:22px;margin-top:70px">
+    <div style="text-align:center;width:250px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="frame" style="height:150px;background:linear-gradient(160deg,#e9d8c4,#b08a6a)"></div><div class="frame" style="height:150px;background:linear-gradient(160deg,#20303a,#0b1114)"></div><div class="frame" style="height:150px;background:linear-gradient(160deg,#f2f0ec,#cfc9c0)"></div><div class="frame" style="height:150px;background:linear-gradient(160deg,#FF6A2B,#7a2a0b)"></div></div><div class="ct" style="font-size:22px">1 · Referencias</div><div class="cp" style="font-size:16px">busco piezas que me gustan</div></div>
+    <div class="arrow">→</div>
+    <div style="text-align:center;width:260px"><div class="card" style="height:310px;text-align:left;padding:20px"><div class="tag">Contexto</div><div style="font-size:16px;line-height:1.8;color:#ddd;margin-top:10px">◼ las referencias<br>◼ la marca y sus colores<br>◼ el texto y el precio<br>◼ el formato: post, flyer</div></div><div class="ct" style="font-size:22px">2 · Se las doy</div><div class="cp" style="font-size:16px">con el contexto del cliente</div></div>
+    <div class="arrow">→</div>
+    <div style="text-align:center"><div class="frame" style="width:250px;height:310px;background:#f2f0ec;padding:24px;text-align:left"><div style="font-size:12px;letter-spacing:.2em;color:#FF6A2B;font-weight:700">PREVENTA</div><div style="font-size:34px;font-weight:300;color:#111;line-height:1;margin-top:14px">Tu casa<br><b>frente al mar</b></div><div style="height:110px;margin-top:16px;border-radius:8px;background:linear-gradient(180deg,#8ec5e8,#f7d6a0)"></div><div style="font-size:13px;color:#555;margin-top:12px">Desde $49,500</div></div><div class="ct" style="font-size:22px">3 · Claude Design</div><div class="cp" style="font-size:16px">la pieza, en minutos</div></div>
+    <div class="arrow">→</div>
+    <div style="text-align:center"><div class="frame" style="width:200px;height:310px;background:#1c1c1c;display:grid;place-items:center"><div><div style="width:120px;height:150px;background:#fff;border-radius:6px;margin:0 auto;position:relative"><div class="abs" style="right:-14px;bottom:16px;background:#e5252a;color:#fff;font-weight:800;font-size:18px;padding:5px 10px;border-radius:6px">PDF</div></div><div style="font-size:14px;color:#aaa;margin-top:16px">vectorial</div></div></div><div class="ct" style="font-size:22px">4 · Claude Code</div><div class="cp" style="font-size:16px">lo vuelve PDF vectorial</div></div>
+    <div class="arrow">→</div>
+    <div style="text-align:center"><div class="card" style="width:280px;height:310px;text-align:left;padding:20px"><div class="tag">Capas</div><div style="font-size:17px;line-height:2.1;margin-top:8px;color:#ddd"><div>👁 T PREVENTA</div><div>👁 T Tu casa frente al mar</div><div>👁 ▢ Foto</div><div>👁 T Desde $49,500</div><div>👁 ▢ Fondo</div></div></div><div class="ct" style="font-size:22px">5 · Editable</div><div class="cp" style="font-size:16px">textos y formas por separado</div></div>
+  </div>
+  <div class="abs" data-c='{"arm":"wave","look":-1}' style="width:150px;right:110px;bottom:50px"></div>
+  <div class="foot"><span>Kevin Guevara</span><span>30</span></div>
+</div>
+
+<!-- 29 EJEMPLOS REALES (lo llena Kevin) -->
+<div class="s l">
+  <div class="k">04 · Claude Design · Ejemplos reales</div>
+  <h2>Ejemplos <b>reales.</b></h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:70px">
+    <div class="card" style="height:560px;display:grid;place-items:center;border:2px dashed #FF6A2B;background:transparent"><div style="text-align:center"><div class="ph">Ejemplo 1</div><div class="note" style="margin-top:14px">referencia → pieza → editable</div></div></div>
+    <div class="card" style="height:560px;display:grid;place-items:center;border:2px dashed #FF6A2B;background:transparent"><div style="text-align:center"><div class="ph">Ejemplo 2</div><div class="note" style="margin-top:14px">referencia → pieza → editable</div></div></div>
+    <div class="card" style="height:560px;display:grid;place-items:center;border:2px dashed #FF6A2B;background:transparent"><div style="text-align:center"><div class="ph">Ejemplo 3</div><div class="note" style="margin-top:14px">referencia → pieza → editable</div></div></div>
+  </div>
+  <div class="foot"><span>Kevin Guevara</span><span>31</span></div>
+</div>
+
+<!-- 30 TIEMPO RECUPERADO -->
+<div class="s">
+  <div class="k">04 · Lo que cambió <i>números de ejemplo: poner los tuyos</i></div>
+  <h2>No es magia. Es <b>tiempo recuperado</b> en lo repetitivo.</h2>
+  <div style="margin-top:70px;display:grid;grid-template-columns:260px 1fr;row-gap:34px;align-items:center;font-size:22px">
+    <div style="color:#aaa">Un recap de evento</div>
+    <div><div style="display:flex;align-items:center;gap:16px"><div style="width:1300px;height:38px;background:#3a3a3a;border-radius:8px"></div><span style="color:#888">8 h</span></div><div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div style="width:325px;height:38px;background:#FF6A2B;border-radius:8px"></div><span style="color:#FF6A2B;font-weight:700">2 h</span></div></div>
+    <div style="color:#aaa">Un reel con textos</div>
+    <div><div style="display:flex;align-items:center;gap:16px"><div style="width:650px;height:38px;background:#3a3a3a;border-radius:8px"></div><span style="color:#888">4 h</span></div><div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div style="width:160px;height:38px;background:#FF6A2B;border-radius:8px"></div><span style="color:#FF6A2B;font-weight:700">1 h</span></div></div>
+    <div style="color:#aaa">20 renders a foto real</div>
+    <div><div style="display:flex;align-items:center;gap:16px"><div style="width:975px;height:38px;background:#3a3a3a;border-radius:8px"></div><span style="color:#888">6 h</span></div><div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div style="width:240px;height:38px;background:#FF6A2B;border-radius:8px"></div><span style="color:#FF6A2B;font-weight:700">1.5 h</span></div></div>
+  </div>
+  <div style="display:flex;gap:30px;margin-top:40px;font-size:20px;color:#aaa"><span><span style="display:inline-block;width:18px;height:18px;background:#3a3a3a;border-radius:4px;vertical-align:-3px"></span> Antes, a mano</span><span><span style="display:inline-block;width:18px;height:18px;background:#FF6A2B;border-radius:4px;vertical-align:-3px"></span> Ahora, con Claude + mis ajustes</span></div>
+  <div class="abs" data-c='{"mood":"wow","look":-1}' style="width:190px;right:120px;bottom:60px"></div>
+  <div class="foot"><span>Kevin Guevara</span><span>32</span></div>
+</div>
+
+<!-- 31 SECCIÓN: MI MÉTODO -->
+<div class="s l">
+  <div class="abs" style="left:-200px;bottom:-300px;width:1100px;height:1100px;border-radius:50%;background:radial-gradient(circle,#FF6A2B 0%,#ff9a6e 40%,#f2f0ec00 70%);opacity:.35"></div>
+  <div class="k">05</div>
+  <div style="margin-top:250px;font-size:30px;font-weight:300;color:#555">Mi método para</div>
+  <div style="font-size:150px;font-weight:800;letter-spacing:-.05em;line-height:.9;margin-top:10px">editar videos<br>con IA</div>
+  <div style="display:flex;align-items:center;gap:22px;margin-top:40px"><div style="height:3px;width:90px;background:#FF6A2B"></div><div style="font-size:34px;font-weight:300">a mano</div></div>
+  <div class="foot"><span>Kevin Guevara</span><span>33</span></div>
+</div>
+
+<!-- 32 TODO EMPIEZA CON UNA REFERENCIA -->
+<div class="s">
+  <div class="k">05 · Mi método</div>
+  <h2>Todo empieza con una referencia y una pregunta: <b>¿cómo se hace?</b></h2>
+  <div style="display:flex;align-items:center;gap:26px;margin-top:90px">
+    <div style="text-align:center"><div class="phone" style="width:230px;height:410px;margin:0 auto;background:linear-gradient(180deg,#3a2a20,#111)"><div class="abs" style="top:130px;left:0;right:0;text-align:center;font-weight:800;font-size:40px;color:#fff;line-height:1">TU<br><span style="color:#FF6A2B">CASA</span></div><div class="abs" style="bottom:22px;left:18px;right:18px;height:6px;background:#444;border-radius:3px"><div style="width:40%;height:100%;background:#fff;border-radius:3px"></div></div></div><div class="ct" style="font-size:24px">1 · Referencia</div><div class="cp" style="font-size:17px">El video que nos gusta</div></div>
+    <div class="arrow">→</div>
+    <div style="text-align:center"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:300px;margin:0 auto"><div class="frame" style="height:200px;background:linear-gradient(135deg,#1f3a2c,#0f1a14);display:grid;place-items:center;font-size:15px;color:#9c9">otro rubro</div><div class="frame" style="height:200px;background:linear-gradient(135deg,#2c2440,#141020);display:grid;place-items:center;font-size:15px;color:#aa9fd0">otro país</div><div class="frame" style="height:200px;background:linear-gradient(135deg,#40301c,#1c140b);display:grid;place-items:center;font-size:15px;color:#d8b07a">otro formato</div><div class="frame" style="height:200px;background:#FF6A2B;display:grid;place-items:center;font-size:17px;color:#fff;font-weight:700">¡parecido!</div></div><div class="ct" style="font-size:24px">2 · Busco algo parecido</div><div class="cp" style="font-size:17px">No igual: una guía</div></div>
+    <div class="arrow">→</div>
+    <div style="text-align:center"><div style="width:300px;height:410px;margin:0 auto"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px"><div style="height:62px;background:#2b2b2b;border-radius:5px"></div><div style="height:62px;background:#333;border-radius:5px"></div><div style="height:62px;background:#2b2b2b;border-radius:5px"></div><div style="height:62px;background:#333;border-radius:5px"></div><div style="height:62px;background:#333;border-radius:5px"></div><div style="height:62px;background:#FF6A2B;border-radius:5px"></div><div style="height:62px;background:#333;border-radius:5px"></div><div style="height:62px;background:#2b2b2b;border-radius:5px"></div><div style="height:62px;background:#2b2b2b;border-radius:5px"></div><div style="height:62px;background:#333;border-radius:5px"></div><div style="height:62px;background:#2b2b2b;border-radius:5px"></div><div style="height:62px;background:#333;border-radius:5px"></div></div><div style="text-align:left;font-size:16px;color:#aaa;margin-top:18px;line-height:1.8">◼ fuente y tamaños<br>◼ cuánto dura cada corte<br>◼ cómo entra cada texto<br>◼ qué suena y cuándo</div></div><div class="ct" style="font-size:24px">3 · Lo analizo</div><div class="cp" style="font-size:17px">Cuadro por cuadro</div></div>
+    <div class="arrow">→</div>
+    <div style="text-align:center"><div class="phone" style="width:230px;height:410px;margin:0 auto;background:linear-gradient(180deg,#24323a,#0d1114);border-color:#FF6A2B"><div class="abs" style="top:130px;left:0;right:0;text-align:center;font-weight:800;font-size:40px;color:#fff;line-height:1">TU<br><span style="color:#FF6A2B">LOTE</span></div></div><div class="ct" style="font-size:24px">4 · Lo replico</div><div class="cp" style="font-size:17px">Con mi cliente y mi material</div></div>
+  </div>
+  <div class="foot"><span>Kevin Guevara</span><span>34</span></div>
+</div>
+
+<div id="nav" style="position:fixed;right:18px;bottom:16px;z-index:99;display:flex;gap:8px;align-items:center;font:600 14px Montserrat,sans-serif;color:#aaa">
+  <button id="prev" style="width:44px;height:44px;border-radius:50%;border:1px solid #444;background:#1a1a1acc;color:#fff;font-size:20px;cursor:pointer">‹</button>
+  <span id="navc" style="min-width:64px;text-align:center"></span>
+  <button id="next" style="width:44px;height:44px;border-radius:50%;border:1px solid #444;background:#1a1a1acc;color:#fff;font-size:20px;cursor:pointer">›</button>
+</div>
+<script src="personaje.js"></script>
+<script>
+// tira de 30 cuadros (S06)
+(function(){ const s = document.getElementById('strip6'); let h = '<div class="fr30 first" style="position:relative"><div class="flash06"></div></div>'; for (let i = 1; i < 30; i++) h += '<div class="fr30"></div>'; s.innerHTML = h; })();
+// recaps (S09)
+(function(){
+  const a = document.getElementById('grid9a'); let h = '';
+  for (let i = 0; i < 160; i++) h += `<div class="t9" style="${i < 4 ? 'background:#5a3a2a' : ''}"></div>`;
+  a.innerHTML = h;
+  const b = document.getElementById('grid9b'); h = '';
+  const pal = [['#3a2a20','#1a120c'],['#24323a','#0d1114'],['#2c2440','#141020'],['#1f3a2c','#0f1a14'],['#40301c','#1c140b']];
+  const pick = [11, 30, 46];
+  for (let i = 0; i < 64; i++) { const p = pal[(i * 7) % 5];
+    h += `<div class="s9 ${pick.includes(i) ? 'star9' : ''}" style="background:linear-gradient(${(i*37)%360}deg,${p[0]},${p[1]});animation-delay:${-(6 - (i % 8) * 0.04 - Math.floor(i / 8) * 0.06).toFixed(2)}s"></div>`; }
+  b.innerHTML = h;
+})();
+// modo una slide: #n (para capturas) y flechas
+(function(){
+  const S = [...document.querySelectorAll('.s')];
+  function show(){
+    let n = +location.hash.slice(1) || 1; n = Math.max(1, Math.min(S.length, n));
+    const c = document.getElementById('navc'); if (c) c.textContent = n + ' / ' + S.length;
+    document.body.classList.add('one');
+    S.forEach((e,i) => e.classList.toggle('on', i === n - 1));
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    S[n-1].style.transform = `translate(-50%,-50%) scale(${k})`;
+  }
+  addEventListener('hashchange', show); addEventListener('resize', show); show();
+  addEventListener('keydown', e => {
+    let n = +location.hash.slice(1) || 1;
+    if (e.key === 'ArrowRight' || e.key === ' ') n = Math.min(S.length, n + 1);
+    else if (e.key === 'ArrowLeft') n = Math.max(1, n - 1); else return;
+    location.hash = n;
+  });
+  const go = d => { let n = (+location.hash.slice(1) || 1) + d; location.hash = Math.max(1, Math.min(S.length, n)); };
+  document.getElementById('prev').onclick = () => go(-1); document.getElementById('next').onclick = () => go(1);
+  // ?t=ms congela todas las animaciones en ese tiempo (para grabar los loops)
+  const t = new URLSearchParams(location.search).get('t');
+  if (t !== null) { document.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); }); window.__setT = ms => document.getAnimations().forEach(a => { a.pause(); a.currentTime = ms; }); window.__setT(+t); }
+})();
+</script>
+</body>
+</html>
